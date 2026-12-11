@@ -47,6 +47,6 @@ jobs:
       - name: iOS simülatöründe testler
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
-          xcodebuild test -scheme KusBildirim -destination "id=$UDID" -quiet
+          xcodebuild test -scheme KusBildirim -destination "id=$UDID" | grep -E "error:|Test Case|Executed|TEST (SUCCEEDED|FAILED)"; test ${PIPESTATUS[0]} -eq 0
       # Aynı paket Notification Service Extension'da da derlenmeli (eklentide yasak API kullanılmamalı)
       - run: xcodebuild -scheme KusBildirim -destination 'generic/platform=iOS Simulator' build -quiet APPLICATION_EXTENSION_API_ONLY=YES

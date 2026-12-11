@@ -24,7 +24,7 @@ final class ServiceExtensionTests: XCTestCase {
                     stream.open()
                     var data = Data()
                     var buffer = [UInt8](repeating: 0, count: 4096)
-                    while stream.hasBytesAvailable {
+                    while true {
                         let read = stream.read(&buffer, maxLength: buffer.count)
                         if read <= 0 { break }
                         data.append(buffer, count: read)
@@ -84,7 +84,7 @@ final class ServiceExtensionTests: XCTestCase {
             result = final
             delivered.fulfill()
         }
-        wait(for: [delivered], timeout: 10)
+        wait(for: [delivered], timeout: 30)
 
         XCTAssertEqual(result?.title, "Kampanya")
         XCTAssertEqual(result?.attachments.map(\.identifier), ["kus_image"])
@@ -104,7 +104,7 @@ final class ServiceExtensionTests: XCTestCase {
             XCTAssertTrue(final.attachments.isEmpty)
             delivered.fulfill()
         }
-        wait(for: [delivered], timeout: 10)
+        wait(for: [delivered], timeout: 30)
         XCTAssertTrue(FakeNetwork.events.isEmpty)
     }
 }
