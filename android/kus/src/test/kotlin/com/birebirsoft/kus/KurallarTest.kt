@@ -38,6 +38,22 @@ class KurallarTest {
     }
 
     @Test
+    fun kayitYanitiEtiketleriVeDurumuEsitler() {
+        val tags = TagStore(MemoryStorage()) {}
+        tags.add(mapOf("a" to "1"))
+        tags.take()
+        // Gönderilmemiş değişiklikler sunucunun halinin üstüne uygulanır
+        tags.add(mapOf("b" to "yeni", "eski" to ""))
+        tags.sync(mapOf("a" to "1", "b" to "2", "eski" to "x", "aktarilan" to "y"))
+        assertEquals(mapOf("a" to "1", "b" to "yeni", "aktarilan" to "y"), tags.get())
+
+        assertEquals(false, Registration.optedIn(permission = true, choice = null, serverSubscribed = false))
+        assertEquals(true, Registration.optedIn(permission = true, choice = true, serverSubscribed = false))
+        assertEquals(true, Registration.optedIn(permission = true, choice = null, serverSubscribed = null))
+        assertEquals(false, Registration.optedIn(permission = false, choice = true, serverSubscribed = true))
+    }
+
+    @Test
     fun aboneligiTanimayanSunucuYenidenKaydettirir() {
         var reRegister = 0
         val queue = EventQueue(MemoryStorage(), { 410 }, { "7" }, { true }, { _, _ -> }, {}, onUnknownSubscription = { reRegister++ })

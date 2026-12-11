@@ -40,6 +40,8 @@ internal object Keys {
     const val LANGUAGE = "language"
     /** optIn/optOut kararı; hiç verilmediyse yok ve sunucu cihazın son durumunu korur. */
     const val SUBSCRIBED_CHOICE = "subscribed_choice"
+    /** Son kayıt yanıtındaki `subscribed`: karar verilmediyse optedIn bunu gösterir (ör. OneSignal'de kapatılmış cihaz). */
+    const val SERVER_SUBSCRIBED = "server_subscribed"
     /** İzin kalkınca sunucuya `subscribed: false` gönderildi; izin dönünce `true` gönderilir. */
     const val PERMISSION_OFF_SENT = "permission_off_sent"
     const val PERMISSION = "permission"

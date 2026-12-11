@@ -15,6 +15,22 @@ final class KurallarTests: XCTestCase {
         XCTAssertFalse(Registration.isRecent(signature, stamp: nil, now: 1_000))
     }
 
+    func testKayitYanitiEtiketleriVeDurumuEsitler() throws {
+        let tags = TagStore(storage: MemoryStorage(), log: { _ in })
+        tags.add(["a": "1"])
+        _ = tags.take()
+        // Gönderilmemiş değişiklikler sunucunun halinin üstüne uygulanır
+        tags.add(["b": "yeni", "eski": ""])
+        let response = try XCTUnwrap(try KusProtocolTests.contract()["registrationResponseExample"] as? [String: Any])
+        tags.sync(try XCTUnwrap(response["tags"] as? [String: String]).merging(["a": "1", "b": "2", "eski": "x"]) { $1 })
+        XCTAssertEqual(tags.get(), ["seviye": "gold", "sehir": "Ankara", "a": "1", "b": "yeni"])
+
+        XCTAssertFalse(Registration.optedIn(permission: true, choice: nil, serverSubscribed: response["subscribed"] as? Bool))
+        XCTAssertTrue(Registration.optedIn(permission: true, choice: true, serverSubscribed: false))
+        XCTAssertTrue(Registration.optedIn(permission: true, choice: nil, serverSubscribed: nil))
+        XCTAssertFalse(Registration.optedIn(permission: false, choice: true, serverSubscribed: true))
+    }
+
     func testAboneligiTanimayanSunucuYenidenKaydettirir() {
         var reRegister = 0
         let queue = EventQueue(

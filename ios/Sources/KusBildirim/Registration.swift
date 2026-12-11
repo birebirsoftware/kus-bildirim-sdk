@@ -5,6 +5,11 @@ enum Registration {
     /// Kayıtta gönderilen SDK sürümü.
     static let sdk = "kus-ios/0.1.1"
 
+    /// İzin varsa: kullanıcının kararı, karar yoksa sunucudaki durum, o da yoksa açık.
+    static func optedIn(permission: Bool, choice: Bool?, serverSubscribed: Bool?) -> Bool {
+        permission && (choice ?? serverSubscribed ?? true)
+    }
+
     /// Sunucuya gidecek `subscribed`: izin yoksa false; karar verildiyse karar; izin kalkıp geri geldiyse true. Hiçbiri
     /// değilse nil (alan gönderilmez): sunucu cihazın son durumunu korur, OneSignal'de kapatılıp aktarılan cihaz kapalı kalır.
     static func subscribed(permission: Bool, choice: Bool?, permissionOffSent: Bool) -> Bool? {

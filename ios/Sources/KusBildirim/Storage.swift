@@ -47,6 +47,8 @@ enum Keys {
     static let language = "language"
     /// optIn/optOut kararı; hiç verilmediyse yok ve sunucu cihazın son durumunu korur.
     static let subscribedChoice = "subscribed_choice"
+    /// Son kayıt yanıtındaki `subscribed`: karar verilmediyse optedIn bunu gösterir (ör. OneSignal'de kapatılmış cihaz).
+    static let serverSubscribed = "server_subscribed"
     /// İzin kalkınca sunucuya `subscribed: false` gönderildi; izin dönünce `true` gönderilir.
     static let permissionOffSent = "permission_off_sent"
     static let permission = "permission"

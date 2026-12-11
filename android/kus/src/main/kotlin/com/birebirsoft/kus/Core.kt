@@ -238,8 +238,11 @@ internal class Core(val context: Context) {
         when {
             status in 200..299 -> {
                 registrationFailures = 0
-                val id = runCatching { JSONObject(result!!.body).optString("id") }.getOrNull()
-                storage.put(Keys.SUBSCRIPTION_ID, id?.ifEmpty { null } ?: subscriptionId)
+                val response = runCatching { JSONObject(result!!.body) }.getOrNull()
+                storage.put(Keys.SUBSCRIPTION_ID, response?.optString("id")?.ifEmpty { null } ?: subscriptionId)
+                // Sunucudaki durum (eski sunucu yalnızca id döner): getTags ve optedIn onu gösterir
+                if (response?.opt("subscribed") is Boolean) storage.putBoolean(Keys.SERVER_SUBSCRIBED, response.getBoolean("subscribed"))
+                response?.optJSONObject("tags")?.let { t -> tags.sync(t.keys().asSequence().associateWith { t.getString(it) }) }
                 storage.putBoolean(Keys.PERMISSION_OFF_SENT, if (permission) null else true)
                 if (sentTags == null) storage.put(Keys.LAST_REGISTRATION, Registration.stamp(signature, System.currentTimeMillis()))
                 Logger.debug("Cihaz kaydedildi: ${storage.get(Keys.SUBSCRIPTION_ID)}")
@@ -346,7 +349,7 @@ internal class Core(val context: Context) {
     fun subscriptionState() = KusSubscriptionState(
         id = storage.get(Keys.SUBSCRIPTION_ID),
         token = storage.get(Keys.TOKEN),
-        optedIn = hasPermission() && storage.getBoolean(Keys.SUBSCRIBED_CHOICE) != false,
+        optedIn = Registration.optedIn(hasPermission(), storage.getBoolean(Keys.SUBSCRIBED_CHOICE), storage.getBoolean(Keys.SERVER_SUBSCRIBED)),
     )
 
     private fun publishSubscriptionState() {

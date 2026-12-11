@@ -2,7 +2,7 @@ import Foundation
 
 /// Cihaz etiketleri (OneSignal addTags/removeTags). Sunucu gelen etiketleri var olanlarla birleştirdiği için yalnızca
 /// değişiklikler gönderilir; boş metin o anahtarı siler. Bilinen etiketler ve gönderilmemiş değişiklikler kalıcıdır.
-/// `get()` bu kurulumda SDK ile eklenenleri bilir; sunucudakileri (ör. OneSignal'den aktarılanlar) okuyamaz.
+/// `get()` son kayıt yanıtındaki sunucu etiketlerini ve henüz gitmemiş değişiklikleri gösterir.
 final class TagStore {
     private let storage: KusStorage
     private let log: (String) -> Void
@@ -98,6 +98,15 @@ final class TagStore {
         defer { lock.unlock() }
         let missing = sent.sorted { $0.key < $1.key }.filter { item in !pending.contains { $0.key == item.key } }
         pending.insert(contentsOf: missing.map { ($0.key, $0.value) }, at: 0)
+        save()
+    }
+
+    /// Kayıt yanıtındaki etiketler sunucunun güncel halidir; gitmemiş değişiklikler üstüne uygulanır.
+    func sync(_ server: [String: String]) {
+        lock.lock()
+        defer { lock.unlock() }
+        tags = server
+        for (key, value) in pending { tags[key] = value.isEmpty ? nil : value }
         save()
     }
 

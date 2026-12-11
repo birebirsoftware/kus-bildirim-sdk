@@ -127,7 +127,7 @@ Kus.login(user.id, authHash);
 Etiketler cihaz kaydıyla birlikte gider (`tags`). Sunucu gelenleri var olanlarla birleştirir. Bu yüzden SDK yalnızca değişiklikleri gönderir; silme boş metin olarak gider. Sayı ve mantıksal değerler metne çevrilir. Sunucunun sınırlarını aşan anahtar (128 karakter) ve değerler (255 karakter) uyarıyla atlanır.
 
 - Bekleyen değişiklikler cihazda saklanır. İzin verilmeden, `initialize`'dan önce veya çevrimdışıyken eklenenler cihaz kaydolunca gönderilir.
-- `getTags()` bu kurulumda SDK ile eklenenleri döner. Sunucudaki diğer etiketler (OneSignal'den aktarılanlar dahil) yerinde kalır ama okunmaz.
+- `getTags()` cihazın sunucudaki etiketlerini (OneSignal'den aktarılanlar dahil) son kayıt yanıtından döner; henüz gönderilmemiş değişiklikler de üstüne yansır. Müşteri sunucusunun kullanıcıya yazdığı etiketler bu listede yoktur.
 - Ağ veya sunucu hatasında değişiklik sonraki denemede tekrar gider. Sunucu etiketleri reddederse (400) etiketsiz kayıt bir kez denenir. Böylece hatalı bir etiket cihaz kaydını durdurmaz.
 
 ### Bildirimleri kapatma
@@ -256,7 +256,7 @@ Karşılığı olmayanlar hata fırlatmaz. `__DEV__`'de bir kez `[Kuş] OneSigna
 
 ### Davranış farkları
 
-- **`getTags`** bu kurulumda eklenen etiketleri döner; OneSignal sunucudan okurdu.
+- **`getTags`** sunucudaki etiketleri son kayıt yanıtından döner (OneSignal her çağrıda sunucuya sorardı); ilk kayıttan önce yalnızca bu kurulumda eklenenleri bilir.
 - **Ön plan kararı:** `preventDefault` sonrası `display` Android'de 30, iOS'ta 25 sn içinde çağrılmazsa bildirim atılır (OneSignal'deki gibi). v4 handler'ı `complete()` çağırmazsa bildirim 20 sn sonra gösterilir.
 - **Abonelik id'si** (`getIdAsync`, v4 `getDeviceState().userId`) Kuş'un id'sidir. OneSignal uyumlu API'de `include_subscription_ids` / `include_player_ids` ile hedeflenir.
 - **`notificationId`** Kuş'un bildirim id'sidir; Kuş dışından gelen bildirimde boş metin.

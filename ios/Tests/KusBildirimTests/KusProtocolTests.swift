@@ -4,7 +4,7 @@ import XCTest
 
 /// Sabitler ve push verisi okuması protocol/contract.json ile aynı mı.
 final class KusProtocolTests: XCTestCase {
-    private func contract() throws -> [String: Any] {
+    static func contract() throws -> [String: Any] {
         // ios/Tests/KusBildirimTests/ → repo kökü → protocol/contract.json
         let url = URL(fileURLWithPath: #filePath)
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -13,22 +13,22 @@ final class KusProtocolTests: XCTestCase {
     }
 
     func testPushVerisindekiKusAlanlari() throws {
-        let keys = try XCTUnwrap(try contract()["dataKeys"] as? [String: String])
+        let keys = try XCTUnwrap(try Self.contract()["dataKeys"] as? [String: String])
         XCTAssertEqual(keys["notificationId"], KusProtocol.DataKey.notificationId)
         XCTAssertEqual(keys["url"], KusProtocol.DataKey.url)
         XCTAssertEqual(keys["imageUrl"], KusProtocol.DataKey.imageUrl)
         XCTAssertEqual(keys["buttons"], KusProtocol.DataKey.buttons)
         XCTAssertEqual(keys["badgeIncrement"], KusProtocol.DataKey.badgeIncrement)
-        XCTAssertEqual(try contract()["iosCategory"] as? String, KusProtocol.iosCategory)
+        XCTAssertEqual(try Self.contract()["iosCategory"] as? String, KusProtocol.iosCategory)
         XCTAssertTrue(keys.values.allSatisfy { $0.hasPrefix(KusProtocol.DataKey.prefix) })
     }
 
     func testOlayTurleri() throws {
-        XCTAssertEqual(try contract()["reportedEventTypes"] as? [String], KusProtocol.reportedEventTypes)
+        XCTAssertEqual(try Self.contract()["reportedEventTypes"] as? [String], KusProtocol.reportedEventTypes)
     }
 
     func testSinirlar() throws {
-        let limits = try XCTUnwrap(try contract()["limits"] as? [String: Any])
+        let limits = try XCTUnwrap(try Self.contract()["limits"] as? [String: Any])
         let tags = try XCTUnwrap(limits["tags"] as? [String: Int])
         XCTAssertEqual(tags["key"], KusProtocol.tagKeyMax)
         XCTAssertEqual(tags["value"], KusProtocol.tagValueMax)
@@ -39,7 +39,7 @@ final class KusProtocolTests: XCTestCase {
 
     /// Sunucu iOS'a `data`yı APNs verisinin köküne, JSON türleriyle yazar (packages/providers/src/apns.ts).
     func testApnsVerisiAyniBildirimeDoner() throws {
-        let example = try XCTUnwrap(try contract()["pushDataExample"] as? [String: Any])
+        let example = try XCTUnwrap(try Self.contract()["pushDataExample"] as? [String: Any])
         let message = try XCTUnwrap(example["message"] as? [String: Any])
         var userInfo: [AnyHashable: Any] = message["data"] as? [String: Any] ?? [:]
         userInfo["kus_nid"] = message["notificationId"]
@@ -61,7 +61,7 @@ final class KusProtocolTests: XCTestCase {
     }
 
     func testKayitGovdesiOrnekleAyni() throws {
-        let example = try XCTUnwrap((try contract()["registrationExample"] as? [String: Any])?["ios"] as? [String: Any])
+        let example = try XCTUnwrap((try Self.contract()["registrationExample"] as? [String: Any])?["ios"] as? [String: Any])
         let storage = MemoryStorage()
         storage.putBool(Keys.externalIdSet, true)
         var device: [String: String?] = [:]
@@ -76,7 +76,7 @@ final class KusProtocolTests: XCTestCase {
     }
 
     func testOlayGovdesiOrnekleAyni() throws {
-        let example = try XCTUnwrap(try contract()["eventsExample"] as? [String: Any])
+        let example = try XCTUnwrap(try Self.contract()["eventsExample"] as? [String: Any])
         let event = try XCTUnwrap((example["events"] as? [[String: Any]])?.first)
         var sent: [String: Any]?
         let queue = EventQueue(

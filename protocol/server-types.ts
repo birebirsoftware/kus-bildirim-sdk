@@ -14,6 +14,7 @@ export const androidBody: Loose<core.SubscriptionRequest> = android;
 export const iosBody: Loose<core.SubscriptionRequest> = ios;
 export const androidKeys: NoExtraKeys<typeof android, core.SubscriptionRequest> = true;
 export const iosKeys: NoExtraKeys<typeof ios, core.SubscriptionRequest> = true;
+export const registrationResponse: core.SubscriptionResponse = contract.registrationResponseExample;
 
 export const events: { events: Loose<core.NotificationEvent>[] } = contract.eventsExample;
 export const eventKeys: NoExtraKeys<(typeof contract.eventsExample.events)[number], core.NotificationEvent> = true;

@@ -38,7 +38,7 @@ farkları ayrıca yazıldı. Kaynak: OneSignal belgeleri ve herkese açık API l
 | OneSignal | RN | Sunucu | Gereken |
 | --- | --- | --- | --- |
 | `User.addTag(s)`, `removeTag(s)` | ✅ | ✅ `tags` (birleşir, boş metin siler) | Bekleyen değişikliklerin cihazda kalıcı kuyruğu (bugün bellekte) |
-| `User.getTags()` | 🟡 yalnızca oturumda eklenenler | ❌ okuma yok | Sunucu: kayıt yanıtında güncel etiketleri döndür (bkz. §4); SDK: cihazda önbellek |
+| `User.getTags()` | ✅ son kayıt yanıtındaki etiketler (0.1.1) | ✅ kayıt yanıtında `tags` | — |
 | v4 `sendTag(s)`, `deleteTag(s)`, `getTags(cb)` | ✅ | ✅ | Aynı `getTags` sorunu |
 
 ### 1.3 Push aboneliği
@@ -47,7 +47,7 @@ farkları ayrıca yazıldı. Kaynak: OneSignal belgeleri ve herkese açık API l
 | --- | --- | --- | --- |
 | `pushSubscription.id` / `getIdAsync` | ✅ (kayıttan sonra) | ✅ `SubscriptionResponse.id` | Cihazda kalıcı saklama (açılışta kayıt bitmeden de dönsün) |
 | `pushSubscription.token` / `getTokenAsync` | ✅ | ➖ | — |
-| `pushSubscription.optedIn` / `getOptedInAsync` | 🟡 yalnızca oturumdaki karar | 🟡 durum dönmüyor | Sunucu: kayıt yanıtında `subscribed` (bkz. §4) |
+| `pushSubscription.optedIn` / `getOptedInAsync` | ✅ karar, yoksa sunucudaki durum (0.1.1) | ✅ kayıt yanıtında `subscribed` | — |
 | `optIn`, `optOut` | ✅ | ✅ `subscribed` | — |
 | `pushSubscription.addEventListener("change")` | ❌ uyarı | ➖ | SDK: id, token, optedIn değişince `{ previous, current }` |
 | v4 `disablePush`, `getDeviceState`, `addSubscriptionObserver` | 🟡 observer yok | ➖ | Observer = yukarıdaki `change` |
@@ -252,7 +252,6 @@ Kalan:
   atıldı). SPM `v0.1.0` etiketiyle yayında (2026-12-11).
 - Sunucunun §4 değişikliklerinin yayına alınması; SDK 0.1.1 onlarla uyumlu, eski sunucuyla da çalışır (`sdk` alanını
   tanımayan sunucu bildirimi eski biçimde gönderir).
-- Kayıt yanıtındaki `subscribed` ve `tags` ile `getTags` / `optedIn`'i sunucudaki duruma eşitlemek (sunucu hazır).
 - Bilinen küçük işler: Android'de `Core` ilk oluşurken ayarları ana iş parçacığında okur (ilk açılışta kısa bekleme);
   React Native'de bekleyen tıklama hem native'de hem JS'te tutulur (native'e `stopClickEvents` eklenince JS kopyası
   kalkar).

@@ -5,7 +5,7 @@ import org.json.JSONObject
 /**
  * Cihaz etiketleri (OneSignal addTags/removeTags). Sunucu gelen etiketleri var olanlarla birleştirdiği için yalnızca
  * değişiklikler gönderilir; boş metin o anahtarı siler. Bilinen etiketler ve gönderilmemiş değişiklikler kalıcıdır.
- * `get()` bu kurulumda SDK ile eklenenleri bilir; sunucudakileri (ör. OneSignal'den aktarılanlar) okuyamaz.
+ * `get()` son kayıt yanıtındaki sunucu etiketlerini ve henüz gitmemiş değişiklikleri gösterir.
  */
 internal class TagStore(private val storage: Storage, private val log: (String) -> Unit) {
     private val tags = load(Keys.TAGS)
@@ -86,6 +86,15 @@ internal class TagStore(private val storage: Storage, private val log: (String) 
     fun restore(sent: Map<String, String>) {
         for ((key, value) in sent) if (key !in pending) pending[key] = value
         savePending()
+    }
+
+    /** Kayıt yanıtındaki etiketler sunucunun güncel halidir; gitmemiş değişiklikler üstüne uygulanır. */
+    @Synchronized
+    fun sync(server: Map<String, String>) {
+        tags.clear()
+        tags.putAll(server)
+        for ((key, value) in pending) if (value.isEmpty()) tags.remove(key) else tags[key] = value
+        save()
     }
 
     val hasPending: Boolean

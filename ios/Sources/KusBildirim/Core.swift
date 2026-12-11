@@ -210,6 +210,9 @@ final class Core: NSObject {
             registrationFailures = 0
             let json = result.flatMap { try? JSONSerialization.jsonObject(with: $0.body) as? [String: Any] }
             storage.put(Keys.subscriptionId, (json?["id"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? subscriptionId)
+            // Sunucudaki durum (eski sunucu yalnızca id döner): getTags ve optedIn onu gösterir
+            if let subscribed = json?["subscribed"] as? Bool { storage.putBool(Keys.serverSubscribed, subscribed) }
+            if let serverTags = json?["tags"] as? [String: String] { tags.sync(serverTags) }
             storage.putBool(Keys.permissionOffSent, permission ? nil : true)
             if sentTags == nil { storage.put(Keys.lastRegistration, Registration.stamp(signature, now: Date().timeIntervalSince1970)) }
             Logger.debug("Cihaz kaydedildi: \(storage.get(Keys.subscriptionId) ?? "-")")
@@ -331,7 +334,9 @@ final class Core: NSObject {
         KusSubscriptionState(
             id: storage.get(Keys.subscriptionId),
             token: storage.get(Keys.token),
-            optedIn: hasPermission && storage.getBool(Keys.subscribedChoice) != false
+            optedIn: Registration.optedIn(
+                permission: hasPermission, choice: storage.getBool(Keys.subscribedChoice), serverSubscribed: storage.getBool(Keys.serverSubscribed)
+            )
         )
     }
 
