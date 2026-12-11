@@ -43,5 +43,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: swift test
       - run: xcodebuild -scheme KusBildirim -destination 'generic/platform=iOS Simulator' build -quiet
+      # UIKit'e bağlı testler (Notification Service Extension) yalnızca iOS simülatöründe çalışır
+      - name: iOS simülatöründe testler
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+          xcodebuild test -scheme KusBildirim -destination "id=$UDID" -quiet
       # Aynı paket Notification Service Extension'da da derlenmeli (eklentide yasak API kullanılmamalı)
       - run: xcodebuild -scheme KusBildirim -destination 'generic/platform=iOS Simulator' build -quiet APPLICATION_EXTENSION_API_ONLY=YES

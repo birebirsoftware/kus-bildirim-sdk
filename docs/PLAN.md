@@ -225,7 +225,9 @@ Yapıldı:
 - Örnek React Native 0.88 uygulamasında elle doğrulandı: Android ve iOS derlemesi; iOS simülatöründe izin, gerçek APNs
   token'ı, kayıt/giriş/etiket gövdeleri, ön plan kararı, tıklama, görüntülenme ve tıklanma olayları. Android
   emülatöründe izin, kayıt, ön plan, sıcak ve soğuk başlatmada tıklama, arka plandaki uygulamada sistem bildirimi
-  tıklaması.
+  tıklaması. iOS'ta uygulama kapalıyken (soğuk başlatma) tıklama.
+- Notification Service Extension: görsel eki (türü MIME'dan) ve arka planda görüntülenme olayı iOS simülatöründe
+  otomatik testle (CI'da `xcodebuild test`).
 - Denetim, inceleme ve sadeleştirme: değişmeyen kayıt günde bir kez gider; ağ yokken olay atılmaz; sahte intent'le
   tehlikeli adres (`file:`, `content:`, `intent:`...) açılmaz; Kuş dışı FCM mesajı uygulamaya kalır; kullanıcı durumu
   tek iş parçacığında yazılır; React Native'de arka plandan tıklama (`ReactActivity.onNewIntent`) yakalanır.
@@ -234,7 +236,8 @@ Kalan:
 
 - Paket yayını: npm `@birebirsoft` kapsamı, Maven Central (alan adı doğrulaması, GPG), SPM için `v0.1.0` etiketi.
 - §4'teki sunucu değişiklikleri (özellikle 1 ve 2: arka plan olayları ve butonlar bunlara bağlı).
-- Cihazda doğrulanmadı: iOS'ta uygulama kapalıyken tıklama (soğuk başlatma) ve Notification Service Extension.
+- İlk gerçek APNs gönderiminde Notification Service Extension'ın cihazda çalıştığına bakılmalı (`simctl push`
+  eklentiyi çalıştırmaz; mantığı simülatör testi doğruluyor).
 - Bilinen küçük işler: Android'de `Core` ilk oluşurken ayarları ana iş parçacığında okur (ilk açılışta kısa bekleme);
   React Native'de bekleyen tıklama hem native'de hem JS'te tutulur (native'e `stopClickEvents` eklenince JS kopyası
   kalkar).
