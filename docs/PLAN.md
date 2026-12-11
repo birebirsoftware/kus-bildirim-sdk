@@ -203,7 +203,8 @@ sunucu reposu private olduğu için bu ikisi yalnızca yerelde (kardeş klasör 
 2. GitHub reposu: `birebirsoftware/kus-bildirim-sdk`, **public** (oluşturuldu).
 3. Dağıtım: açık kayıtlar (npm `@birebirsoft` kapsamı, Maven Central, SPM, pub.dev).
 4. SDK lisansı: Apache-2.0 (gerekçe: LISANS-KARARI.md, "Bu reponun lisansı").
-5. Native SDK'lar: Android minSdk 23, Kotlin, `firebase-messaging` ve `androidx.core` dışında bağımlılık yok; iOS 14,
+5. Native SDK'lar: Android minSdk 23, Kotlin, `firebase-messaging` ve `androidx.core` dışında bağımlılık yok (ikisi
+   2026-12-11'de onaylandı; OneSignal'in Android SDK'sı da ikisini taşır); iOS 14,
    yalnızca sistem çatıları. Bütün durum ve ağ işi tek bir arka plan iş parçacığında/kuyruğunda, dinleyiciler ana iş
    parçacığında. Durum cihazda saklanır (SharedPreferences, UserDefaults; iOS'ta isteğe bağlı App Group).
 6. React Native köprüsü: TurboModule (New Architecture), en düşük React Native 0.80 (`CodegenTypes` ad alanını codegen

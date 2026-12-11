@@ -12,6 +12,8 @@ tipleri, JUnit, org.json test bağımlılığı) dağıtılmaz ve listelenmez.
 
 ## SDK'ların bağımlılıkları (uygulamaya Maven'den kurulur, SDK'yla birlikte kopyalanmaz)
 
+İkisi de 2026-12-11'de onaylandı.
+
 | Paket | Sürüm (en düşük) | Lisans | Kullanan | Neden |
 | --- | --- | --- | --- | --- |
 | `com.google.firebase:firebase-messaging` | 24.1.2 | Apache-2.0 | `android/`, `react-native/android` | FCM token'ı ve mesajları; Android'de başka yolu yok |
