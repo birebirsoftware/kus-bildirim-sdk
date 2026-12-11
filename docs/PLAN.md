@@ -229,6 +229,11 @@ Yapıldı:
   tıklaması. iOS'ta uygulama kapalıyken (soğuk başlatma) tıklama.
 - Notification Service Extension: görsel eki (türü MIME'dan) ve arka planda görüntülenme olayı iOS simülatöründe
   otomatik testle (CI'da `xcodebuild test`).
+- Gerçek iPhone'da (iOS 27, SPM'den `v0.1.0`, Apple'ın sandbox APNs'i) 2026-12-12: kayıt (token, imza profilinden
+  `sandbox`, cihaz modeli), uygulama kapalıyken Notification Service Extension'ın görseli eklemesi (uzantısız adres,
+  tür MIME'dan) ve App Group'taki abonelik id'siyle "görüntülendi" olayı, kapalı uygulamaya dokununca "tıklandı" olayı.
+  Deneme uygulaması UIScene yaşam döngüsüyle (SceneDelegate) yazıldı; iOS 27 bunu benimsemeyen uygulamayı açılışta
+  durduruyor, SDK iki yapıyla da çalışır.
 - Denetim, inceleme ve sadeleştirme: değişmeyen kayıt günde bir kez gider; ağ yokken olay atılmaz; sahte intent'le
   tehlikeli adres (`file:`, `content:`, `intent:`...) açılmaz; Kuş dışı FCM mesajı uygulamaya kalır; kullanıcı durumu
   tek iş parçacığında yazılır; React Native'de arka plandan tıklama (`ReactActivity.onNewIntent`) yakalanır.
@@ -241,8 +246,6 @@ Kalan:
   `SIGNING_KEY`/`SIGNING_PASSWORD`. Sonra `v0.1.1` gibi yeni bir etiket gönderilir (v0.1.0 etiketi iş akışından önce
   atıldı). SPM `v0.1.0` etiketiyle yayında (2026-12-11).
 - §4'teki sunucu değişiklikleri (özellikle 1 ve 2: arka plan olayları ve butonlar bunlara bağlı).
-- İlk gerçek APNs gönderiminde Notification Service Extension'ın cihazda çalıştığına bakılmalı (`simctl push`
-  eklentiyi çalıştırmaz; mantığı simülatör testi doğruluyor).
 - Bilinen küçük işler: Android'de `Core` ilk oluşurken ayarları ana iş parçacığında okur (ilk açılışta kısa bekleme);
   React Native'de bekleyen tıklama hem native'de hem JS'te tutulur (native'e `stopClickEvents` eklenince JS kopyası
   kalkar).
