@@ -1,0 +1,19 @@
+{
+  "name": "@birebirsoft/kus-react-native",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kuş Bildirim React Native SDK'sı",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/birebirsoftware/kus-bildirim-sdk.git",
+    "directory": "react-native"
+  },
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "peerDependencies": {
+    "expo-application": "*",
+    "expo-notifications": "*",
+    "react-native": "*"
+  }
+}

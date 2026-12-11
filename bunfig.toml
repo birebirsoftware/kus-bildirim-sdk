@@ -1,0 +1,6 @@
+[install]
+# Sürümler package.json'a ^ veya ~ olmadan, birebir yazılır.
+exact = true
+# Tedarik zinciri koruması: 7 günden yeni yayımlanmış sürümler kurulmaz.
+minimumReleaseAge = 604800
+# Bun bağımlılıkların kurulum script'lerini çalıştırmaz; gerekiyorsa package.json'daki trustedDependencies'e bilinçli eklenir.

@@ -1,0 +1,14 @@
+{
+  "name": "kus-bildirim-sdk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun test",
+    "typecheck": "tsc --noEmit -p .",
+    "check:server": "tsc --noEmit -p tsconfig.server.json"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.4",
+    "typescript": "7.0.2"
+  }
+}

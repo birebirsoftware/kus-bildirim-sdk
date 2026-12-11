@@ -1,0 +1,5 @@
+{
+  // Yalnızca yerelde: sunucu reposu (private) ../kus-bildirim'de durmalı. Bkz. protocol/server-types.ts.
+  "extends": "./tsconfig.json",
+  "include": ["protocol/server-types.ts"]
+}

@@ -1,0 +1,46 @@
+{
+  "dataKeys": {
+    "notificationId": "kus_nid",
+    "url": "kus_url",
+    "imageUrl": "kus_image"
+  },
+  "platforms": ["ios", "android", "web", "huawei"],
+  "reportedEventTypes": ["displayed", "clicked", "dismissed"],
+  "limits": {
+    "subscription": {
+      "token": 4096,
+      "externalId": 255,
+      "externalIdAuth": 64,
+      "language": 16,
+      "country": 2,
+      "timezone": 64,
+      "appVersion": 64,
+      "osVersion": 64,
+      "deviceModel": 128,
+      "webKey": 128
+    },
+    "tags": {
+      "key": 128,
+      "value": 255,
+      "perRequest": 200
+    },
+    "eventsPerRequest": 100
+  },
+  "pushDataExample": {
+    "message": {
+      "notificationId": "8f14e45f-ceea-467f-a0e6-1c2d3b4a5f6e",
+      "title": "Siparişiniz kargoda",
+      "url": "uygulama://siparis/42",
+      "imageUrl": "https://ornek.com/kargo.png",
+      "data": { "siparis": "42", "adet": 3, "ozel": { "renk": "mavi" } }
+    },
+    "androidData": {
+      "siparis": "42",
+      "adet": "3",
+      "ozel": "{\"renk\":\"mavi\"}",
+      "kus_nid": "8f14e45f-ceea-467f-a0e6-1c2d3b4a5f6e",
+      "kus_url": "uygulama://siparis/42",
+      "kus_image": "https://ornek.com/kargo.png"
+    }
+  }
+}
