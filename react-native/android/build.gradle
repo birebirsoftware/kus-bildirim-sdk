@@ -1,0 +1,52 @@
+// Kuş React Native köprüsü (Android). Kuş Android SDK'sının kaynakları paketle birlikte derlenir: scripts/sync-native.mjs
+// android/kus'tan kus-core/'a kopyalar (npm paketinde hazır gelir).
+
+def safeExtGet(prop, fallback) {
+    rootProject.ext.has(prop) ? rootProject.ext.get(prop) : fallback
+}
+
+apply plugin: "com.android.library"
+// AGP 9'un yerleşik Kotlin'i açıksa Kotlin eklentisi uygulanmaz (React Native 0.88 onu kapatır)
+def agpMajor = com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.tokenize(".")[0].toInteger()
+def builtInKotlin = agpMajor >= 9 && (findProperty("android.builtInKotlin") ?: "true").toString().toBoolean()
+if (!builtInKotlin) apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+def core = file("kus-core")
+if (!core.exists()) throw new GradleException("Kuş: android/kus-core yok; repodan kurulduysa önce `node scripts/sync-native.mjs` çalıştırın")
+
+android {
+    namespace "com.birebirsoft.kus.reactnative"
+    compileSdkVersion safeExtGet("compileSdkVersion", 36)
+
+    defaultConfig {
+        minSdkVersion safeExtGet("minSdkVersion", 24)
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs += ["kus-core/kotlin"]
+            // Servis, etkinlikler ve izinler SDK'nın manifest'inden gelir
+            manifest.srcFile "kus-core/AndroidManifest.xml"
+        }
+    }
+}
+
+react {
+    jsRootDir = file("../src")
+    libraryName = "KusBildirimSpec"
+    codegenJavaPackageName = "com.birebirsoft.kus.reactnative"
+}
+
+dependencies {
+    implementation "com.facebook.react:react-android"
+    // android/gradle/libs.versions.toml ile aynı en düşük sürümler; uygulamanın daha yenisi geçerli olur
+    // api: Kus.handleMessage herkese açık yüzünde RemoteMessage kullanır
+    api "com.google.firebase:firebase-messaging:24.1.2"
+    implementation "androidx.core:core:1.13.1"
+}

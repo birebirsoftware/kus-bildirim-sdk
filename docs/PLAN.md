@@ -1,6 +1,6 @@
 # Kuş Bildirim SDK'ları: envanter ve plan
 
-Tarih: 2026-12-11. Durum: onaylandı (kararlar §5'te).
+Tarih: 2026-12-11. Durum: Android, iOS ve React Native 0.1.0 yazıldı (§6); kararlar §5'te.
 
 Hedef: OneSignal kullanan bir müşteri uygulaması Kuş'a geçerken yalnızca bağımlılığı, import satırını ve `initialize`'ı
 değiştirsin; geri kalan kod aynı davranışla çalışsın. Lisans sınırı: [LISANS-KARARI.md](../LISANS-KARARI.md).
@@ -192,7 +192,10 @@ sunucu reposu private olduğu için bu ikisi yalnızca yerelde (kardeş klasör 
    müşterisi için gerekir, bu yüzden geç faz.
 9. **Sözleşme testi:** SDK taşınınca `kus-bildirim/sdks/` silinir, `protocol.test.ts` yerine §3'teki kardeş klasör
    karşılaştırması; README'deki `sdks/react-native` atıfları güncellenir.
-10. **Faz dışı:** outcome'lar, konum, In-App Messages, Live Activities (§1.5).
+10. **Android'de veri türleri:** FCM `data` değerleri metindir; iOS'ta `data` JSON türleriyle gelir. OneSignal'deki
+    gibi aynı türler için Android'de `data`'nın JSON hali tek bir alanda (örn. `kus_data`) da gönderilebilir; SDK
+    varsa onu okur.
+11. **Faz dışı:** outcome'lar, konum, In-App Messages, Live Activities (§1.5).
 
 ## 5. Kararlar (2026-12-11)
 
@@ -200,3 +203,39 @@ sunucu reposu private olduğu için bu ikisi yalnızca yerelde (kardeş klasör 
 2. GitHub reposu: `birebirsoftware/kus-bildirim-sdk`, **public** (oluşturuldu).
 3. Dağıtım: açık kayıtlar (npm `@birebirsoft` kapsamı, Maven Central, SPM, pub.dev).
 4. SDK lisansı: Apache-2.0 (gerekçe: LISANS-KARARI.md, "Bu reponun lisansı").
+5. Native SDK'lar: Android minSdk 23, Kotlin, `firebase-messaging` ve `androidx.core` dışında bağımlılık yok; iOS 14,
+   yalnızca sistem çatıları. Bütün durum ve ağ işi tek bir arka plan iş parçacığında/kuyruğunda, dinleyiciler ana iş
+   parçacığında. Durum cihazda saklanır (SharedPreferences, UserDefaults; iOS'ta isteğe bağlı App Group).
+6. React Native köprüsü: TurboModule (New Architecture), en düşük React Native 0.80 (`CodegenTypes` ad alanını codegen
+   0.80'den beri tanır; 0.82'den beri eski mimari yok). Native SDK kaynakları npm paketine kopyalanır, Maven ve
+   CocoaPods trunk gerekmez. Expo config plugin pakette.
+7. Bildirim adresleri (`url`) OneSignal'deki gibi SDK tarafından açılır; manifest/Info.plist ayarıyla kapatılır.
+
+## 6. Durum (2026-12-11)
+
+Yapıldı:
+
+- Android ve iOS SDK'ları: §1'deki ✅/🟡 satırların native karşılıkları; ayrıca izin ve abonelik gözlemcileri,
+  `fallbackToSettings`, iOS geçici izin, `removeNotification`/`removeGroupedNotifications` (Android), kalıcı etiket ve
+  olay kuyrukları, kayıt yeniden denemesi, rıza, iOS Notification Service Extension (görsel, arka planda görüntülenme),
+  Android kapatılma olayı ve büyük görsel (bildirimi SDK gösterdiğinde).
+- React Native: köprü, OneSignal v5/v4 katmanı (bütün dinleyiciler dahil), Expo config plugin.
+- Testler: protokol ve kayıt/olay gövdeleri `contract.json` ile (Android, iOS), sunucu türleriyle (`check:server`),
+  OneSignal katmanı (Bun).
+- Örnek React Native 0.88 uygulamasında elle doğrulandı: Android ve iOS derlemesi; iOS simülatöründe izin, gerçek APNs
+  token'ı, kayıt/giriş/etiket gövdeleri, ön plan kararı, tıklama, görüntülenme ve tıklanma olayları. Android
+  emülatöründe izin, kayıt, ön plan, sıcak ve soğuk başlatmada tıklama, arka plandaki uygulamada sistem bildirimi
+  tıklaması.
+- Denetim, inceleme ve sadeleştirme: değişmeyen kayıt günde bir kez gider; ağ yokken olay atılmaz; sahte intent'le
+  tehlikeli adres (`file:`, `content:`, `intent:`...) açılmaz; Kuş dışı FCM mesajı uygulamaya kalır; kullanıcı durumu
+  tek iş parçacığında yazılır; React Native'de arka plandan tıklama (`ReactActivity.onNewIntent`) yakalanır.
+
+Kalan:
+
+- Paket yayını: npm `@birebirsoft` kapsamı, Maven Central (alan adı doğrulaması, GPG), SPM için `v0.1.0` etiketi.
+- §4'teki sunucu değişiklikleri (özellikle 1 ve 2: arka plan olayları ve butonlar bunlara bağlı).
+- Cihazda doğrulanmadı: iOS'ta uygulama kapalıyken tıklama (soğuk başlatma) ve Notification Service Extension.
+- Bilinen küçük işler: Android'de `Core` ilk oluşurken ayarları ana iş parçacığında okur (ilk açılışta kısa bekleme);
+  React Native'de bekleyen tıklama hem native'de hem JS'te tutulur (native'e `stopClickEvents` eklenince JS kopyası
+  kalkar).
+- Native OneSignal uyumlu sınıflar (Kotlin/Swift `OneSignal` cephesi), Huawei, Web, Flutter, JWT kimlik doğrulaması.

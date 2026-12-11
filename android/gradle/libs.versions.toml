@@ -1,9 +1,14 @@
 [versions]
-agp = "9.5.2"
+agp = "9.5.3"
+# Kütüphane en düşük çalışan sürümleri ister; uygulamanın daha yeni sürümü (ör. Firebase BoM) bunların yerine geçer.
+firebase-messaging = "24.1.2"
+androidx-core = "1.13.1"
 junit = "4.13.2"
 json = "20250517"
 
 [libraries]
+firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebase-messaging" }
+androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
 junit = { module = "junit:junit", version.ref = "junit" }
 json = { module = "org.json:json", version.ref = "json" }
 

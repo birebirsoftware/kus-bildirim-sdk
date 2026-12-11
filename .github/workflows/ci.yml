@@ -35,7 +35,7 @@ jobs:
           java-version: 17
       # Gradle wrapper'ın jar'ını resmi sağlama toplamlarıyla da doğrular
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-      - run: ./gradlew test --console=plain
+      - run: ./gradlew test lintRelease --console=plain
 
   ios:
     runs-on: macos-latest
@@ -43,3 +43,5 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: swift test
       - run: xcodebuild -scheme KusBildirim -destination 'generic/platform=iOS Simulator' build -quiet
+      # Aynı paket Notification Service Extension'da da derlenmeli (eklentide yasak API kullanılmamalı)
+      - run: xcodebuild -scheme KusBildirim -destination 'generic/platform=iOS Simulator' build -quiet APPLICATION_EXTENSION_API_ONLY=YES

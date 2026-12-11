@@ -9,15 +9,15 @@ değiştirsin; geri kalan kod aynı davranışla çalışsın. Envanter ve yol h
 
 ## Durum
 
-Erken aşama, henüz hiçbir paket yayımlanmadı.
+Sürüm 0.1.0, henüz hiçbir paket yayımlanmadı.
 
 | Klasör | Ne | Durum |
 | --- | --- | --- |
-| `react-native/` | React Native SDK'sı ve OneSignal v5/v4 uyumluluk katmanı | Çalışıyor (`expo-notifications` üzerinde); native köprüye taşınacak |
-| `android/` | Android SDK'sı (Kotlin) | İskelet: sunucu sözleşmesi |
-| `ios/` (+ kökte `Package.swift`) | iOS SDK'sı (Swift) | İskelet: sunucu sözleşmesi |
+| `android/` | Android SDK'sı (Kotlin, FCM): [README](android/README.md) | Tamam |
+| `ios/` (+ kökte `Package.swift`) | iOS SDK'sı (Swift, APNs, Notification Service Extension): [README](ios/README.md) | Tamam |
+| `react-native/` | React Native SDK'sı: native SDK'lar üstünde TurboModule köprüsü, OneSignal v5/v4 katmanı, Expo config plugin: [README](react-native/README.md) | Tamam |
 | `protocol/` | Sunucuyla sözleşme | `contract.json` ve testleri |
-| Web, Flutter | — | Planda |
+| Web, Flutter, Huawei (HMS) | — | Planda ([docs/PLAN.md](docs/PLAN.md)) |
 
 Planlanan paket adları: npm `@birebirsoft/kus-react-native`, Maven `com.birebirsoft.kus:kus-android`, Swift Package Manager
 `KusBildirim`, pub `kus_bildirim`.
@@ -27,8 +27,8 @@ Planlanan paket adları: npm `@birebirsoft/kus-react-native`, Maven `com.birebir
 SDK'lar sunucunun kodunu import etmez. Sunucunun SDK'lardan beklediği her şey (push verisindeki `kus_*` alanları, olay
 türleri, alan sınırları, örnek bir push verisi) tek bir dilden bağımsız dosyada durur: `protocol/contract.json`.
 
-- Her SDK kendi sabitlerini bu dosyayla karşılaştıran bir test taşır (`react-native/test`, `android/kus/src/test`,
-  `ios/Tests`).
+- Native SDK'lar kendi sabitlerini, push verisi okumalarını ve sunucuya gönderdikleri kayıt ve olay gövdelerini bu
+  dosyadaki örneklerle karşılaştıran testler taşır (`android/kus/src/test`, `ios/Tests`).
 - `protocol/server.test.ts` dosyayı sunucunun tanımlarıyla, `protocol/server-types.ts` gönderilen gövdelerin tiplerini
   sunucununkilerle karşılaştırır. Sunucu reposu private olduğu için bu ikisi yalnızca yerelde, sunucu reposu bu reponun
   yanında (`../kus-bildirim`) dururken çalışır; CI'da atlanır.
@@ -50,12 +50,16 @@ bun run check:server
 ```
 
 ```bash
-cd android && ./gradlew test
+cd android && ./gradlew test lintRelease
 ```
 
 ```bash
 swift test
 ```
+
+React Native köprüsü native kaynakları kopyalayarak paketlenir: `node react-native/scripts/sync-native.mjs` (npm
+paketlenirken `prepack` kendisi çalıştırır). Köprüyü denemek için `npm pack` ile oluşan paket bir React Native 0.80+
+uygulamasına kurulur.
 
 Bağımlılık kuralları sunucu reposuyla aynıdır: sürümler birebir yazılır, 7 günden yeni yayımlanmış sürüm kurulmaz
 (`bunfig.toml`), yeni bağımlılık ayrıca onaylanır ve [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)'ye yazılır.

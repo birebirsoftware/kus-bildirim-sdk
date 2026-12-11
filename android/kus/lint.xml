@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- Kütüphane bağımlılıkların en düşük çalışan sürümünü ister; uygulamanın daha yeni sürümü (Firebase BoM vb.) geçerli olur -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <!-- Gradle ve AGP, 7 günden yeni sürüm kurulmaz kuralıyla elle yükseltilir -->
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+</lint>

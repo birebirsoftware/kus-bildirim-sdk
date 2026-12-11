@@ -2,7 +2,7 @@
   "name": "@birebirsoft/kus-react-native",
   "version": "0.1.0",
   "private": true,
-  "description": "Kuş Bildirim React Native SDK'sı",
+  "description": "Kuş Bildirim React Native SDK'sı (OneSignal uyumlu)",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -11,9 +11,38 @@
   },
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "react-native": "src/index.ts",
+  "files": [
+    "src",
+    "android/build.gradle",
+    "android/src",
+    "android/kus-core",
+    "ios/Bridge",
+    "ios/KusBildirim",
+    "kus-react-native.podspec",
+    "KusBildirimExtension.podspec",
+    "react-native.config.js",
+    "app.plugin.js",
+    "README.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "prepack": "node scripts/sync-native.mjs"
+  },
   "peerDependencies": {
-    "expo-application": "*",
-    "expo-notifications": "*",
-    "react-native": "*"
+    "react-native": ">=0.80.0"
+  },
+  "codegenConfig": {
+    "name": "KusBildirimSpec",
+    "type": "modules",
+    "jsSrcsDir": "src",
+    "android": {
+      "javaPackageName": "com.birebirsoft.kus.reactnative"
+    },
+    "ios": {
+      "modulesProvider": {
+        "KusBildirim": "KusBildirimModule"
+      }
+    }
   }
 }

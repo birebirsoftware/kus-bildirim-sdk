@@ -1,5 +1,7 @@
-/// Kuş sunucusuyla sözleşme: push verisine Kuş'un koyduğu alanlar, bildirilebilen olay türleri ve sunucunun sınırları.
-/// Değerler protocol/contract.json ile aynı kalmalı; KusProtocolTests karşılaştırır.
+import Foundation
+
+/// Kuş sunucusuyla sözleşme: push verisine Kuş'un koyduğu alanlar, bildirilebilen olay türleri, sunucunun sınırları ve
+/// adresler. Değerler protocol/contract.json ile aynı kalmalı; KusProtocolTests karşılaştırır.
 enum KusProtocol {
     enum DataKey {
         static let notificationId = "kus_nid"
@@ -7,10 +9,44 @@ enum KusProtocol {
         static let imageUrl = "kus_image"
     }
 
-    static let reportedEventTypes = ["displayed", "clicked", "dismissed"]
+    enum Event {
+        static let displayed = "displayed"
+        static let clicked = "clicked"
+        static let dismissed = "dismissed"
+    }
+
+    static let reportedEventTypes = [Event.displayed, Event.clicked, Event.dismissed]
 
     static let tagKeyMax = 128
     static let tagValueMax = 255
     static let tagsPerRequest = 200
     static let eventsPerRequest = 100
+
+    /// Cihaz kaydındaki alanların sunucu sınırları. Sınırı aşan tek bir alan kaydın tamamını 400 ile düşürür.
+    static let subscriptionLimits: [String: Int] = [
+        "token": 4096,
+        "externalId": 255,
+        "externalIdAuth": 64,
+        "language": 16,
+        "country": 2,
+        "timezone": 64,
+        "appVersion": 64,
+        "osVersion": 64,
+        "deviceModel": 128,
+        "webKey": 128,
+    ]
+
+    /// RFC 3986'nın kodlanmayan karakterleri (yalnızca ASCII).
+    private static let unreserved = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+
+    private static func appUrl(_ apiUrl: String, _ appId: String) -> String {
+        var base = apiUrl
+        while base.hasSuffix("/") { base.removeLast() }
+        let id = appId.addingPercentEncoding(withAllowedCharacters: unreserved) ?? appId
+        return "\(base)/v1/apps/\(id)"
+    }
+
+    static func subscriptionsUrl(apiUrl: String, appId: String) -> String { appUrl(apiUrl, appId) + "/subscriptions" }
+
+    static func eventsUrl(apiUrl: String, appId: String) -> String { appUrl(apiUrl, appId) + "/events" }
 }

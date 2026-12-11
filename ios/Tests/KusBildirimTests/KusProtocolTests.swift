@@ -2,6 +2,7 @@ import Foundation
 import XCTest
 @testable import KusBildirim
 
+/// Sabitler ve push verisi okuması protocol/contract.json ile aynı mı.
 final class KusProtocolTests: XCTestCase {
     private func contract() throws -> [String: Any] {
         // ios/Tests/KusBildirimTests/ → repo kökü → protocol/contract.json
@@ -29,5 +30,60 @@ final class KusProtocolTests: XCTestCase {
         XCTAssertEqual(tags["value"], KusProtocol.tagValueMax)
         XCTAssertEqual(tags["perRequest"], KusProtocol.tagsPerRequest)
         XCTAssertEqual(limits["eventsPerRequest"] as? Int, KusProtocol.eventsPerRequest)
+        XCTAssertEqual(limits["subscription"] as? [String: Int], KusProtocol.subscriptionLimits)
+    }
+
+    /// Sunucu iOS'a `data`yı APNs verisinin köküne, JSON türleriyle yazar (packages/providers/src/apns.ts).
+    func testApnsVerisiAyniBildirimeDoner() throws {
+        let example = try XCTUnwrap(try contract()["pushDataExample"] as? [String: Any])
+        let message = try XCTUnwrap(example["message"] as? [String: Any])
+        var userInfo: [AnyHashable: Any] = message["data"] as? [String: Any] ?? [:]
+        userInfo["kus_nid"] = message["notificationId"]
+        userInfo["kus_url"] = message["url"]
+        userInfo["kus_image"] = message["imageUrl"]
+        userInfo["aps"] = ["alert": ["title": "T", "body": "B"], "badge": 2, "mutable-content": 1]
+
+        let notification = Payload.parse(userInfo)
+
+        XCTAssertEqual(notification.notificationId, message["notificationId"] as? String)
+        XCTAssertEqual(notification.url, message["url"] as? String)
+        XCTAssertEqual(notification.imageUrl, message["imageUrl"] as? String)
+        XCTAssertEqual(notification.title, "T")
+        XCTAssertEqual(notification.body, "B")
+        XCTAssertEqual(notification.badge, 2)
+        XCTAssertEqual(Set(notification.data.keys), ["siparis", "adet", "ozel"])
+        XCTAssertEqual(notification.data["adet"] as? Int, 3)
+    }
+
+    func testKayitGovdesiOrnekleAyni() throws {
+        let example = try XCTUnwrap((try contract()["registrationExample"] as? [String: Any])?["ios"] as? [String: Any])
+        let storage = MemoryStorage()
+        storage.putBool(Keys.externalIdSet, true)
+        var device: [String: String?] = [:]
+        for key in ["language", "timezone", "appVersion", "osVersion", "deviceModel"] { device[key] = example[key] as? String }
+
+        let body = Registration.body(
+            storage: storage, platform: "ios", token: example["token"] as! String, environment: "sandbox",
+            subscribed: false, tags: nil, device: device
+        )
+
+        XCTAssertEqual(body as NSDictionary, example as NSDictionary)
+    }
+
+    func testOlayGovdesiOrnekleAyni() throws {
+        let example = try XCTUnwrap(try contract()["eventsExample"] as? [String: Any])
+        let event = try XCTUnwrap((example["events"] as? [[String: Any]])?.first)
+        var sent: [String: Any]?
+        let queue = EventQueue(
+            storage: MemoryStorage(), post: { sent = $0; return 202 }, subscriptionId: { event["subscriptionId"] as? String },
+            canSend: { true }, schedule: { _, _ in }, log: { _ in }
+        )
+        queue.add(event["type"] as! String, notificationId: event["notificationId"] as? String)
+        XCTAssertEqual(sent.map { $0 as NSDictionary }, example as NSDictionary)
+    }
+
+    func testAdresler() {
+        XCTAssertEqual(KusProtocol.subscriptionsUrl(apiUrl: "https://push.ornek.com/", appId: "a/b"), "https://push.ornek.com/v1/apps/a%2Fb/subscriptions")
+        XCTAssertEqual(KusProtocol.eventsUrl(apiUrl: "https://push.ornek.com", appId: "app"), "https://push.ornek.com/v1/apps/app/events")
     }
 }

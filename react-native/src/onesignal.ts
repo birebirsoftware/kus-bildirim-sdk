@@ -1,61 +1,41 @@
-import { writeKusData } from "./protocol";
-import type { ForegroundHandler, KusConfig, KusNotification, TagValue } from "./types";
+import type { KusApi, KusConfig, KusNotification, KusSubscriptionState, LogLevel, TagValue } from "./types";
 
 // react-native-onesignal yerine geçen katman: uygulama kodunda import satırı ve initialize değişir, gerisi aynı kalır.
-// v5 yüzeyi (OneSignal.Notifications, OneSignal.User...) ve v4'ün sık kullanılan çağrıları (setAppId, sendTag...)
-// Kus'un üzerine kuruludur. Kuş'ta karşılığı olmayan çağrılar hata fırlatmaz: bir kez uyarı yazar ve yok sayılır.
-// Adlar ve olay biçimleri react-native-onesignal 5.2.x ve 4.5.x'in tip tanımlarıyla aynıdır.
-// react-native'e bağlı değildir: Kus dışarıdan verilir, sahte bir Kus ile Bun'da çalıştırılabilir.
+// v5 yüzeyi (OneSignal.Notifications, OneSignal.User...) ve v4'ün çağrıları (setAppId, sendTag...) Kus'un üzerine kuruludur.
+// Kuş'ta karşılığı olmayan çağrılar hata fırlatmaz: bir kez uyarı yazar ve yok sayılır.
+// Adlar ve olay biçimleri OneSignal'in belgelerindeki React Native v5 ve v4 yüzeyiyle aynıdır (LISANS-KARARI.md).
+// react-native'e bağlı değildir: Kus dışarıdan verilir, test/onesignal.test.ts sahte bir Kus ile çalıştırır.
 
-/** Katmanın Kus'tan kullandıkları (src/index.ts'deki Kus bunu karşılar). */
-export interface KusBridge {
-  initialize(config: KusConfig): void;
-  getPermission(): Promise<{ granted: boolean; canAskAgain: boolean }>;
-  requestPermission(): Promise<boolean>;
-  login(externalId: string, authHash?: string): Promise<void>;
-  logout(): Promise<void>;
-  addOpenedListener(listener: (notification: KusNotification) => void): () => void;
-  setForegroundHandler(handler: ForegroundHandler | undefined): void;
-  presentNotification(notification: KusNotification): Promise<void>;
-  clearNotifications(): Promise<void>;
-  addTag(key: string, value: TagValue): Promise<void>;
-  addTags(values: Record<string, TagValue>): Promise<void>;
-  removeTag(key: string): Promise<void>;
-  removeTags(keys: string[]): Promise<void>;
-  getTags(): Record<string, string>;
-  optIn(): Promise<void>;
-  optOut(): Promise<void>;
-  isOptedOut(): boolean;
-  setLanguage(language: string): Promise<void>;
-  getSubscriptionId(): string | undefined;
-  getPushToken(): string | undefined;
-}
-
-/** OneSignal'de yalnızca App ID verilir; Kuş'ta adres ve public key de gerekir: `OneSignal.initialize(appId, { apiUrl, publicKey })`. */
+/**
+ * OneSignal'de yalnızca App ID verilir. Kuş'ta adres ve public key de gerekir; ikinci argümanla ya da native
+ * yapılandırmayla (AndroidManifest meta-data, Info.plist) verilir. Native yapılandırmayla `initialize(appId)` aynen kalır.
+ */
 export type OneSignalOptions = Omit<KusConfig, "appId">;
 
-/** OneSignal'in log seviyeleri; Kuş'ta Debug.setLogLevel etkisizdir (uyarılar yalnızca __DEV__'de yazılır). */
-export const LogLevel = { None: 0, Fatal: 1, Error: 2, Warn: 3, Info: 4, Debug: 5, Verbose: 6 } as const;
-export type LogLevel = (typeof LogLevel)[keyof typeof LogLevel];
-
-/** react-native-onesignal'in OSNotification'ı; Kuş'ta platforma özel alanlar (groupKey, badge...) yoktur. */
+/** react-native-onesignal'in OSNotification'ı. */
 export interface OSNotification {
   /** Kuş'taki bildirim id'si; Kuş dışından gelen bildirimde boş metin. */
   notificationId: string;
   title?: string;
+  /** Yalnızca iOS. */
+  subtitle?: string;
   body: string;
   /** Gönderirken verilen `data` (OneSignal'de `data`/`additionalData`). */
   additionalData?: object;
   /** Gönderirken verilen `url`. */
   launchURL?: string;
-  /** Push verisi (Kuş alanlarıyla birlikte). */
+  /** Gönderirken verilen görsel (OneSignal `big_picture`). */
+  bigPicture?: string;
+  /** Yalnızca Android: `Notifications.removeNotification` için. */
+  androidNotificationId?: number;
+  /** Push verisinin tamamı. */
   rawPayload: object | string;
   /** Yalnızca `foregroundWillDisplay`'de anlamlıdır: preventDefault edilen bildirimi gösterir. */
   display(): void;
 }
 
 export interface NotificationClickResult {
-  /** Kuş bildirimlerinde buton yoktur; her zaman boş. */
+  /** Kuş bildirimlerinde buton yoktur; gövdeye tıklanınca OneSignal'deki gibi boş. */
   actionId?: string;
   url?: string;
 }
@@ -72,9 +52,18 @@ export interface NotificationWillDisplayEvent {
   getNotification(): OSNotification;
 }
 
+export interface PushSubscriptionChangedState {
+  previous: KusSubscriptionState;
+  current: KusSubscriptionState;
+}
+
+export interface UserChangedState {
+  current: { onesignalId: string | null; externalId: string | null };
+}
+
 /** v4 `setNotificationOpenedHandler` olayı. `type`: 0 bildirime, 1 butona tıklandı (Kuş'ta hep 0). */
 export interface OpenedEvent {
-  action: { type: 0 | 1 };
+  action: { type: 0 | 1; actionId?: string };
   notification: OSNotification;
 }
 
@@ -84,7 +73,7 @@ export interface NotificationReceivedEvent {
   complete(notification?: OSNotification): void;
 }
 
-/** v4 `getDeviceState` sonucu. `userId` Kuş abonelik id'sidir (OneSignal API'sinde `include_player_ids` ile hedeflenir). */
+/** v4 `getDeviceState` sonucu. `userId` Kuş abonelik id'sidir (OneSignal uyumlu API'de `include_player_ids` ile hedeflenir). */
 export interface DeviceState {
   userId: string;
   pushToken: string;
@@ -96,7 +85,7 @@ export interface DeviceState {
   isPushDisabled: boolean;
   isEmailSubscribed: boolean;
   isSMSSubscribed: boolean;
-  hasNotificationPermission?: boolean;
+  hasNotificationPermission: boolean;
 }
 
 interface NotificationEventMap {
@@ -106,10 +95,10 @@ interface NotificationEventMap {
 }
 
 /**
- * preventDefault edilen bildirim için display() bu kadar beklenir. expo-notifications 3 sn içinde karar alamazsa bildirimi
- * kendisi gösterir; o yüzden süre daha kısadır. Sonra gelen display() bildirimi yerel bildirim olarak yeniden gösterir.
+ * v4 handler `complete()` çağırmazsa bildirim bu süre sonunda gösterilir (OneSignal v4 gibi). Native taraf iOS'ta 25,
+ * Android'de 30 sn sonra kararı bekleyen bildirimi atar; süre ondan kısadır.
  */
-export const FOREGROUND_DECISION_MS = 2_000;
+export const V4_FOREGROUND_TIMEOUT_MS = 20_000;
 
 export interface OneSignalFacadeOptions {
   /** Desteklenmeyen çağrılar ve hatalar için (uygulamada yalnızca __DEV__'de yazılır). */
@@ -120,7 +109,7 @@ export interface OneSignalFacadeOptions {
 
 type Callback<T> = (value: T) => void;
 
-export function createOneSignal(kus: KusBridge, options: OneSignalFacadeOptions = {}) {
+export function createOneSignal(kus: KusApi, options: OneSignalFacadeOptions = {}) {
   const setTimer = options.setTimer ?? ((callback, ms) => void setTimeout(callback, ms));
   const warn = (message: string) => {
     try {
@@ -155,287 +144,193 @@ export function createOneSignal(kus: KusBridge, options: OneSignalFacadeOptions 
       return value;
     };
 
-  // --- Başlatma ve izin (consent) ---
+  // --- Eşzamanlı (eskimiş) okumalar için son bilinen durum ---
 
-  let config: KusConfig | undefined;
-  let consentRequired = false;
-  let consentGiven = false;
+  let permission = false;
+  let subscription: KusSubscriptionState = { id: null, token: null, optedIn: false };
+  let externalId: string | null = null;
 
-  /** Consent gerekiyorsa verilene kadar Kus başlatılmaz: cihaz kaydedilmez, istek gitmez. */
-  function start() {
-    if (!config || (consentRequired && !consentGiven)) return;
-    kus.initialize(config);
+  function refresh() {
+    void kus.hasPermission().then((granted) => (permission = granted), () => {});
+    void Promise.all([kus.getSubscriptionId(), kus.getPushToken(), kus.getOptedIn()]).then(
+      ([id, token, optedIn]) => (subscription = { id, token, optedIn }),
+      () => {},
+    );
+    void kus.getExternalId().then((id) => (externalId = id), () => {});
   }
+
+  kus.addPermissionObserver((granted) => (permission = granted));
+  kus.addSubscriptionObserver((_previous, current) => (subscription = current));
+
+  // --- Başlatma ---
 
   function initialize(appId: string, connection?: OneSignalOptions): void {
-    if (!appId || !connection?.apiUrl || !connection.publicKey) {
-      warn("OneSignal.initialize: Kuş için uygulama id'si, apiUrl ve publicKey gerekli: OneSignal.initialize(appId, { apiUrl, publicKey })");
+    if (!appId) {
+      warn("OneSignal.initialize: uygulama id'si gerekli");
       return;
     }
-    config = { ...connection, appId };
-    start();
-  }
-
-  function setConsentRequired(required: boolean): void {
-    consentRequired = required;
-    start();
-  }
-
-  function setConsentGiven(granted: boolean): void {
-    if (!granted && consentGiven && config) warn("OneSignal.setConsentGiven(false): Kuş başlatıldıktan sonra izin geri alınamaz; cihaz kayıtlı kalır");
-    consentGiven = granted;
-    start();
+    kus.initialize({ appId, ...connection });
+    refresh();
   }
 
   // --- Kullanıcı ---
 
-  let externalId: string | null = null;
+  const userListeners = new Set<Callback<UserChangedState>>();
 
-  /** `authHash`: Kuş'a özel ikinci argüman, kullanıcı doğrulaması açık uygulamada (v4'te setExternalUserId'nin auth kodu). */
-  function login(id: string, authHash?: string): Promise<void> {
-    externalId = id;
-    return kus.login(id, authHash);
+  function userChanged() {
+    const state: UserChangedState = { current: { onesignalId: null, externalId } };
+    for (const listener of [...userListeners]) safely("User change dinleyicisi", () => listener(state));
   }
 
-  function logout(): Promise<void> {
+  /** `authHash`: Kuş'a özel ikinci argüman, kullanıcı doğrulaması açık uygulamada (v4'te setExternalUserId'nin auth kodu). */
+  function login(id: string, authHash?: string): void {
+    externalId = id;
+    kus.login(id, authHash);
+    userChanged();
+  }
+
+  function logout(): void {
     externalId = null;
-    return kus.logout();
+    kus.logout();
+    userChanged();
   }
 
   // --- Bildirim izni ---
 
-  /** hasPermission ve getOptedIn eşzamanlı döner; son bilinen durum. */
-  let permission = false;
-
   async function getPermissionAsync(): Promise<boolean> {
-    try {
-      permission = (await kus.getPermission()).granted;
-    } catch (error) {
-      warn(`Bildirim izni okunamadı: ${String(error)}`);
-    }
+    permission = await kus.hasPermission();
     return permission;
   }
 
-  /** `fallbackToSettings` yok sayılır: izin kalıcı reddedildiyse Ayarlar'ı uygulama açar (Linking.openSettings). */
-  async function requestPermission(_fallbackToSettings?: boolean): Promise<boolean> {
-    try {
-      permission = await kus.requestPermission();
-    } catch (error) {
-      warn(`Bildirim izni istenemedi: ${String(error)}`);
-    }
+  async function requestPermission(fallbackToSettings = false): Promise<boolean> {
+    permission = await kus.requestPermission(fallbackToSettings);
     return permission;
   }
 
-  async function canRequestPermission(): Promise<boolean> {
-    try {
-      const status = await kus.getPermission();
-      permission = status.granted;
-      return !status.granted && status.canAskAgain;
-    } catch {
-      return false;
-    }
-  }
-
-  /** iOS OSNotificationPermission: 0 belirsiz, 1 reddedildi, 2 izinli. */
-  async function permissionNative(): Promise<0 | 1 | 2> {
-    try {
-      const status = await kus.getPermission();
-      permission = status.granted;
-      return status.granted ? 2 : status.canAskAgain ? 0 : 1;
-    } catch {
-      return 0;
-    }
-  }
-
-  async function optIn(): Promise<void> {
-    await kus.optIn();
-    // OneSignal optIn izin yoksa izin ister
-    if (!(await getPermissionAsync())) await requestPermission(true);
-  }
-
-  // --- Tıklama ---
+  // --- Bildirimler ---
 
   function toOSNotification(notification: KusNotification, display: () => void = () => {}): OSNotification {
     return {
       notificationId: notification.notificationId ?? "",
       title: notification.title ?? undefined,
+      subtitle: notification.subtitle ?? undefined,
       body: notification.body ?? "",
       additionalData: notification.data,
       launchURL: notification.url,
-      rawPayload: writeKusData(notification),
+      bigPicture: notification.imageUrl,
+      androidNotificationId: notification.androidNotificationId || undefined,
+      rawPayload: notification.rawPayload,
       display,
     };
   }
 
-  const clickListeners = new Set<Callback<KusNotification>>();
-  /** Dinleyici yokken gelen tıklama (uygulama bildirime tıklanarak açılırken); ilk dinleyiciye verilir. */
-  let pendingClick: KusNotification | undefined;
-  let listeningKus = false;
-
-  function dispatchClick(notification: KusNotification) {
-    if (clickListeners.size === 0) {
-      pendingClick = notification;
-      return;
-    }
-    for (const listener of [...clickListeners]) listener(notification);
-  }
-
-  function addClickListener(listener: Callback<KusNotification>) {
-    clickListeners.add(listener);
-    // Kus da açılıştaki tıklamayı ilk dinleyicisine verir; Kus'u ilk dinleyici gelince dinlemek onu kaçırmaz
-    if (!listeningKus) {
-      listeningKus = true;
-      kus.addOpenedListener(dispatchClick);
-    }
-    if (pendingClick) {
-      const notification = pendingClick;
-      pendingClick = undefined;
-      listener(notification);
-    }
-  }
-
-  const v5ClickListeners = new Map<Callback<NotificationClickEvent>, Callback<KusNotification>>();
-  let v4OpenedListener: Callback<KusNotification> | undefined;
-
-  // --- Uygulama açıkken gelen bildirim ---
-
-  const willDisplayListeners = new Set<Callback<NotificationWillDisplayEvent>>();
-  let v4ForegroundHandler: Callback<NotificationReceivedEvent> | undefined;
-
-  /** Dinleyici yoksa karar Kus'ta kalır (showInForeground). */
-  function syncForegroundHandler() {
-    kus.setForegroundHandler(willDisplayListeners.size > 0 || v4ForegroundHandler ? decideForeground : undefined);
-  }
-
-  function decideForeground(kusNotification: KusNotification): Promise<boolean> {
-    return new Promise((resolve) => {
-      let state: "waiting" | "shown" | "hidden" = "waiting";
-      let prevented = false;
-      let showOnTimeout = false;
-      const show = () => {
-        if (state === "waiting") {
-          state = "shown";
-          resolve(true);
-        } else if (state === "hidden") {
-          // Karar süresi geçtikten sonra gelen display(): bildirim yeniden gösterilir
-          state = "shown";
-          void kus.presentNotification(kusNotification);
-        }
-      };
-      const hide = () => {
-        if (state !== "waiting") return;
-        state = "hidden";
-        resolve(false);
-      };
-
-      const notification = toOSNotification(kusNotification, show);
-      const event: NotificationWillDisplayEvent = {
-        notification,
-        preventDefault: () => {
-          prevented = true;
-        },
-        getNotification: () => notification,
-      };
-      for (const listener of [...willDisplayListeners]) safely("foregroundWillDisplay dinleyicisi", () => listener(event));
-
-      if (v4ForegroundHandler) {
-        // v4: handler complete() çağırana kadar bekler; çağırmazsa OneSignal gibi bildirim gösterilir
-        prevented = true;
-        showOnTimeout = true;
-        const handler = v4ForegroundHandler;
-        safely("setNotificationWillShowInForegroundHandler", () =>
-          handler({ getNotification: () => notification, complete: (shown) => (shown ? show() : hide()) }),
-        );
-      }
-
-      if (!prevented) show();
-      else setTimer(() => (showOnTimeout ? show() : hide()), FOREGROUND_DECISION_MS);
-    });
-  }
-
-  // --- Olay dinleyicileri ---
+  const clickListeners = new Map<Callback<NotificationClickEvent>, () => void>();
+  const willDisplayListeners = new Map<Callback<NotificationWillDisplayEvent>, () => void>();
+  const permissionListeners = new Map<Callback<boolean>, () => void>();
 
   function addEventListener<K extends keyof NotificationEventMap>(event: K, listener: (event: NotificationEventMap[K]) => void): void {
     if (typeof listener !== "function") return;
     if (event === "click") {
       const click = listener as Callback<NotificationClickEvent>;
-      if (v5ClickListeners.has(click)) return;
-      const internal = (notification: KusNotification) =>
-        safely("click dinleyicisi", () => click({ notification: toOSNotification(notification), result: { url: notification.url } }));
-      v5ClickListeners.set(click, internal);
-      addClickListener(internal);
+      if (clickListeners.has(click)) return;
+      clickListeners.set(
+        click,
+        kus.addClickListener(({ notification, actionId, url }) =>
+          safely("click dinleyicisi", () => click({ notification: toOSNotification(notification), result: { actionId, url } })),
+        ),
+      );
     } else if (event === "foregroundWillDisplay") {
-      willDisplayListeners.add(listener as Callback<NotificationWillDisplayEvent>);
-      syncForegroundHandler();
+      const willDisplay = listener as Callback<NotificationWillDisplayEvent>;
+      if (willDisplayListeners.has(willDisplay)) return;
+      willDisplayListeners.set(
+        willDisplay,
+        kus.addForegroundListener((event) => {
+          const notification = toOSNotification(event.notification, event.display);
+          safely("foregroundWillDisplay dinleyicisi", () =>
+            willDisplay({ notification, preventDefault: event.preventDefault, getNotification: () => notification }),
+          );
+        }),
+      );
+    } else if (event === "permissionChange") {
+      const change = listener as Callback<boolean>;
+      if (permissionListeners.has(change)) return;
+      permissionListeners.set(change, kus.addPermissionObserver((granted) => safely("permissionChange dinleyicisi", () => change(granted))));
     } else {
-      unsupported(`Notifications.addEventListener("${event}")`, "izin değişikliği izlenmiyor; getPermissionAsync kullanın");
+      unsupported(`Notifications.addEventListener("${String(event)}")`);
     }
   }
 
   function removeEventListener<K extends keyof NotificationEventMap>(event: K, listener: (event: NotificationEventMap[K]) => void): void {
-    if (event === "click") {
-      const internal = v5ClickListeners.get(listener as Callback<NotificationClickEvent>);
-      if (internal) clickListeners.delete(internal);
-      v5ClickListeners.delete(listener as Callback<NotificationClickEvent>);
-    } else if (event === "foregroundWillDisplay") {
-      willDisplayListeners.delete(listener as Callback<NotificationWillDisplayEvent>);
-      syncForegroundHandler();
-    }
+    const map = { click: clickListeners, foregroundWillDisplay: willDisplayListeners, permissionChange: permissionListeners }[event] as
+      | Map<unknown, () => void>
+      | undefined;
+    map?.get(listener)?.();
+    map?.delete(listener);
   }
+
+  const subscriptionListeners = new Map<Callback<PushSubscriptionChangedState>, () => void>();
 
   // --- v4 ---
 
+  let v4Opened: (() => void) | undefined;
+  let v4Foreground: (() => void) | undefined;
+  const v4PermissionObservers: (() => void)[] = [];
+  const v4SubscriptionObservers: (() => void)[] = [];
+
   function setNotificationOpenedHandler(handler?: Callback<OpenedEvent>): void {
-    if (v4OpenedListener) clickListeners.delete(v4OpenedListener);
-    v4OpenedListener = undefined;
+    v4Opened?.();
+    v4Opened = undefined;
     if (typeof handler !== "function") return;
-    v4OpenedListener = (notification) =>
-      safely("setNotificationOpenedHandler", () => handler({ action: { type: 0 }, notification: toOSNotification(notification) }));
-    addClickListener(v4OpenedListener);
+    v4Opened = kus.addClickListener(({ notification, actionId }) =>
+      safely("setNotificationOpenedHandler", () =>
+        handler({ action: { type: actionId ? 1 : 0, actionId }, notification: toOSNotification(notification) }),
+      ),
+    );
   }
 
   function setNotificationWillShowInForegroundHandler(handler?: Callback<NotificationReceivedEvent>): void {
-    v4ForegroundHandler = typeof handler === "function" ? handler : undefined;
-    syncForegroundHandler();
-  }
-
-  function promptForPushNotificationsWithUserResponse(
-    fallbackToSettingsOrHandler?: boolean | Callback<boolean>,
-    handler?: Callback<boolean>,
-  ): void {
-    const callback = typeof fallbackToSettingsOrHandler === "function" ? fallbackToSettingsOrHandler : handler;
-    void requestPermission().then((granted) => {
-      if (callback) safely("promptForPushNotificationsWithUserResponse", () => callback(granted));
+    v4Foreground?.();
+    v4Foreground = undefined;
+    if (typeof handler !== "function") return;
+    v4Foreground = kus.addForegroundListener((event) => {
+      // v4: handler complete() çağırana kadar bekler; çağırmazsa OneSignal gibi bildirim gösterilir
+      event.preventDefault();
+      const notification = toOSNotification(event.notification, event.display);
+      let completed = false;
+      const complete = (shown?: OSNotification) => {
+        if (completed) return;
+        completed = true;
+        if (shown) event.display();
+      };
+      safely("setNotificationWillShowInForegroundHandler", () => handler({ getNotification: () => notification, complete }));
+      setTimer(() => complete(notification), V4_FOREGROUND_TIMEOUT_MS);
     });
   }
 
-  function afterward(promise: Promise<void>, name: string, handler: unknown) {
-    void promise.then(() => {
-      if (typeof handler === "function") safely(name, () => handler({ push: { success: true } }));
-    });
+  function afterward(name: string, handler: unknown) {
+    if (typeof handler === "function") safely(name, () => handler({ push: { success: true } }));
   }
 
   async function getDeviceState(): Promise<DeviceState> {
-    const granted = await getPermissionAsync();
-    const subscriptionId = kus.getSubscriptionId();
+    const [granted, userId, pushToken, optedIn] = await Promise.all([
+      getPermissionAsync(),
+      kus.getSubscriptionId(),
+      kus.getPushToken(),
+      kus.getOptedIn(),
+    ]);
     return {
-      userId: subscriptionId ?? "",
-      pushToken: kus.getPushToken() ?? "",
+      userId: userId ?? "",
+      pushToken: pushToken ?? "",
       emailUserId: "",
       emailAddress: "",
       smsUserId: "",
       smsNumber: "",
-      isSubscribed: granted && !kus.isOptedOut() && subscriptionId !== undefined,
-      isPushDisabled: kus.isOptedOut(),
+      isSubscribed: optedIn && userId !== null,
+      isPushDisabled: granted && !optedIn,
       isEmailSubscribed: false,
       isSMSSubscribed: false,
       hasNotificationPermission: granted,
     };
-  }
-
-  function clearHandlers(): void {
-    setNotificationOpenedHandler();
-    setNotificationWillShowInForegroundHandler();
   }
 
   const tags = {
@@ -443,6 +338,18 @@ export function createOneSignal(kus: KusBridge, options: OneSignalFacadeOptions 
     addTags: (values: Record<string, TagValue>) => kus.addTags(values),
     removeTag: (key: string) => kus.removeTag(key),
     removeTags: (keys: string[]) => kus.removeTags(keys),
+  };
+
+  const noInAppMessages = "uygulama içi mesaj yok";
+  /** v4 okumaları için bu oturumda verilen değerler; asıl karar native tarafta saklanır. */
+  const consent = { required: false, given: false };
+  const setConsentRequired = (required: boolean) => {
+    consent.required = required;
+    kus.setConsentRequired(required);
+  };
+  const setConsentGiven = (granted: boolean) => {
+    consent.given = granted;
+    kus.setConsentGiven(granted);
   };
 
   return {
@@ -453,19 +360,25 @@ export function createOneSignal(kus: KusBridge, options: OneSignalFacadeOptions 
     setConsentRequired,
     setConsentGiven,
 
-    /** Etkisiz: Kuş uyarıları yalnızca __DEV__'de console.warn ile yazar. */
     Debug: {
-      setLogLevel: (_level: LogLevel): void => {},
+      setLogLevel: (level: LogLevel): void => kus.setLogLevel(level),
+      /** Etkisiz: Kuş ekranda uyarı penceresi göstermez. */
       setAlertLevel: (_level: LogLevel): void => {},
     },
 
     User: {
       ...tags,
-      /** Bu oturumda eklenen etiketler; sunucudaki (ör. OneSignal'den aktarılan) etiketleri okumaz. */
-      getTags: async (): Promise<Record<string, string>> => kus.getTags(),
+      /** Bu kurulumda SDK ile eklenen etiketler; sunucudaki diğer etiketleri (ör. OneSignal'den aktarılanlar) içermez. */
+      getTags: () => kus.getTags(),
       setLanguage: (language: string) => kus.setLanguage(language),
-      getExternalId: async (): Promise<string | null> => externalId,
-      getOnesignalId: ignoredAsync<string | null>("User.getOnesignalId", null, "Kuş'ta kullanıcı id'si yok; getExternalId veya pushSubscription.getIdAsync kullanın"),
+      getExternalId: async (): Promise<string | null> => (externalId = await kus.getExternalId()),
+      getOnesignalId: async (): Promise<string | null> => null,
+      addEventListener: (_event: "change", listener: Callback<UserChangedState>) => {
+        if (typeof listener === "function") userListeners.add(listener);
+      },
+      removeEventListener: (_event: "change", listener: Callback<UserChangedState>) => {
+        userListeners.delete(listener);
+      },
       addAlias: ignored("User.addAlias", "yalnızca login ile verilen external id desteklenir"),
       addAliases: ignored("User.addAliases", "yalnızca login ile verilen external id desteklenir"),
       removeAlias: ignored("User.removeAlias"),
@@ -474,58 +387,68 @@ export function createOneSignal(kus: KusBridge, options: OneSignalFacadeOptions 
       removeEmail: ignored("User.removeEmail", "e-posta kanalı yok"),
       addSms: ignored("User.addSms", "SMS kanalı yok"),
       removeSms: ignored("User.removeSms", "SMS kanalı yok"),
-      addEventListener: ignored("User.addEventListener"),
-      removeEventListener: ignored("User.removeEventListener"),
+      trackEvent: ignored("User.trackEvent", "özel olay takibi yok"),
 
       pushSubscription: {
         /** Kuş abonelik id'si; cihaz kaydı bitene kadar null. */
-        getIdAsync: async (): Promise<string | null> => kus.getSubscriptionId() ?? null,
-        getTokenAsync: async (): Promise<string | null> => kus.getPushToken() ?? null,
-        getOptedInAsync: async (): Promise<boolean> => (await getPermissionAsync()) && !kus.isOptedOut(),
-        /** @deprecated OneSignal'de de eskidi; getIdAsync kullanın. */
-        getPushSubscriptionId: (): string => kus.getSubscriptionId() ?? "",
-        /** @deprecated getTokenAsync kullanın. */
-        getPushSubscriptionToken: (): string => kus.getPushToken() ?? "",
-        /** @deprecated getOptedInAsync kullanın. Son bilinen izin durumuna bakar. */
-        getOptedIn: (): boolean => permission && !kus.isOptedOut(),
-        optIn,
+        getIdAsync: () => kus.getSubscriptionId(),
+        getTokenAsync: () => kus.getPushToken(),
+        getOptedInAsync: () => kus.getOptedIn(),
+        /** @deprecated getIdAsync kullanın. Son bilinen değer. */
+        getPushSubscriptionId: (): string => subscription.id ?? "",
+        /** @deprecated getTokenAsync kullanın. Son bilinen değer. */
+        getPushSubscriptionToken: (): string => subscription.token ?? "",
+        /** @deprecated getOptedInAsync kullanın. Son bilinen değer. */
+        getOptedIn: (): boolean => subscription.optedIn,
+        /** Bildirimleri uygulama içinden açar; izin yoksa ister. */
+        optIn: () => kus.optIn(),
         optOut: () => kus.optOut(),
-        addEventListener: ignored("User.pushSubscription.addEventListener", "abonelik değişikliği izlenmiyor; getIdAsync kullanın"),
-        removeEventListener: ignored("User.pushSubscription.removeEventListener"),
+        addEventListener: (_event: "change", listener: Callback<PushSubscriptionChangedState>) => {
+          if (typeof listener !== "function" || subscriptionListeners.has(listener)) return;
+          subscriptionListeners.set(
+            listener,
+            kus.addSubscriptionObserver((previous, current) => safely("pushSubscription change dinleyicisi", () => listener({ previous, current }))),
+          );
+        },
+        removeEventListener: (_event: "change", listener: Callback<PushSubscriptionChangedState>) => {
+          subscriptionListeners.get(listener)?.();
+          subscriptionListeners.delete(listener);
+        },
       },
     },
 
     Notifications: {
-      /** @deprecated OneSignal'de de eskidi; getPermissionAsync kullanın. Son bilinen durumu döner. */
-      hasPermission: (): boolean => {
-        void getPermissionAsync();
-        return permission;
-      },
+      /** @deprecated getPermissionAsync kullanın. Son bilinen durum. */
+      hasPermission: (): boolean => permission,
       getPermissionAsync,
       requestPermission,
-      canRequestPermission,
-      permissionNative,
+      canRequestPermission: () => kus.canRequestPermission(),
+      permissionNative: () => kus.permissionNative(),
+      /** Yalnızca iOS: kullanıcıya sormadan geçici izin. */
       registerForProvisionalAuthorization: (handler?: Callback<boolean>): void => {
-        unsupported("Notifications.registerForProvisionalAuthorization");
-        if (typeof handler === "function") safely("registerForProvisionalAuthorization", () => handler(false));
+        void kus.registerForProvisionalAuthorization().then((granted) => {
+          if (typeof handler === "function") safely("registerForProvisionalAuthorization", () => handler(granted));
+        });
       },
       addEventListener,
       removeEventListener,
-      clearAll: () => kus.clearNotifications(),
-      removeNotification: ignored("Notifications.removeNotification", "tek bildirim silinemez; clearAll kullanın"),
-      removeGroupedNotifications: ignored("Notifications.removeGroupedNotifications", "tek grup silinemez; clearAll kullanın"),
+      clearAll: () => kus.clearAll(),
+      /** Yalnızca Android: `OSNotification.androidNotificationId` ile. */
+      removeNotification: (id: number) => kus.removeNotification(id),
+      /** Yalnızca Android. */
+      removeGroupedNotifications: (group: string) => kus.removeGroupedNotifications(group),
     },
 
     InAppMessages: {
-      addEventListener: ignored("InAppMessages", "uygulama içi mesaj yok"),
-      removeEventListener: ignored("InAppMessages", "uygulama içi mesaj yok"),
-      addTrigger: ignored("InAppMessages", "uygulama içi mesaj yok"),
-      addTriggers: ignored("InAppMessages", "uygulama içi mesaj yok"),
-      removeTrigger: ignored("InAppMessages", "uygulama içi mesaj yok"),
-      removeTriggers: ignored("InAppMessages", "uygulama içi mesaj yok"),
-      clearTriggers: ignored("InAppMessages", "uygulama içi mesaj yok"),
-      setPaused: ignored("InAppMessages", "uygulama içi mesaj yok"),
-      getPaused: ignoredAsync("InAppMessages", true, "uygulama içi mesaj yok"),
+      addEventListener: ignored("InAppMessages", noInAppMessages),
+      removeEventListener: ignored("InAppMessages", noInAppMessages),
+      addTrigger: ignored("InAppMessages", noInAppMessages),
+      addTriggers: ignored("InAppMessages", noInAppMessages),
+      removeTrigger: ignored("InAppMessages", noInAppMessages),
+      removeTriggers: ignored("InAppMessages", noInAppMessages),
+      clearTriggers: ignored("InAppMessages", noInAppMessages),
+      setPaused: ignored("InAppMessages", noInAppMessages),
+      getPaused: ignoredAsync("InAppMessages", true, noInAppMessages),
     },
 
     Location: {
@@ -549,66 +472,101 @@ export function createOneSignal(kus: KusBridge, options: OneSignalFacadeOptions 
       startDefault: ignored("LiveActivities", "Live Activity yok"),
     },
 
-    // --- v4 (eski uygulamalar için ince karşılıklar) ---
+    // --- v4 (eski uygulamalar için) ---
 
-    /** v4: `OneSignal.setAppId(appId, { apiUrl, publicKey })`. */
+    /** v4: `OneSignal.setAppId(appId)`; adres ve anahtar native yapılandırmadan ya da ikinci argümandan. */
     setAppId: initialize,
-    setLogLevel: (_nsLogLevel: number, _visualLogLevel: number): void => {},
+    setLogLevel: (nsLogLevel: number, _visualLogLevel?: number): void => kus.setLogLevel(nsLogLevel as LogLevel),
     /**
      * İkinci argüman v4'teki gibi auth kodu veya geri çağırma olabilir. Auth kodu OneSignal Identity Verification'daki
      * `authHash`'tir; Kuş'ta kullanıcı doğrulamasının imzası olarak gider (anahtar panelin kimlik anahtarıdır).
      */
     setExternalUserId(id: string, authCodeOrHandler?: string | Callback<object>, handler?: Callback<object>): void {
-      const authHash = typeof authCodeOrHandler === "string" ? authCodeOrHandler : undefined;
-      afterward(login(id, authHash), "setExternalUserId", typeof authCodeOrHandler === "function" ? authCodeOrHandler : handler);
+      login(id, typeof authCodeOrHandler === "string" ? authCodeOrHandler : undefined);
+      afterward("setExternalUserId", typeof authCodeOrHandler === "function" ? authCodeOrHandler : handler);
     },
     removeExternalUserId(handler?: Callback<object>): void {
-      afterward(logout(), "removeExternalUserId", handler);
+      logout();
+      afterward("removeExternalUserId", handler);
     },
-    sendTag: (key: string, value: TagValue) => kus.addTag(key, value),
-    sendTags: (values: Record<string, TagValue>) => kus.addTags(values),
-    deleteTag: (key: string) => kus.removeTag(key),
-    deleteTags: (keys: string[]) => kus.removeTags(keys),
+    sendTag: tags.addTag,
+    sendTags: tags.addTags,
+    deleteTag: tags.removeTag,
+    deleteTags: tags.removeTags,
     getTags(handler: Callback<Record<string, string> | null>): void {
-      if (typeof handler === "function") safely("getTags", () => handler(kus.getTags()));
+      void kus.getTags().then(
+        (values) => typeof handler === "function" && safely("getTags", () => handler(values)),
+        () => typeof handler === "function" && safely("getTags", () => handler(null)),
+      );
     },
     setLanguage: (language: string) => kus.setLanguage(language),
     setNotificationOpenedHandler,
     setNotificationWillShowInForegroundHandler,
-    promptForPushNotificationsWithUserResponse,
+    promptForPushNotificationsWithUserResponse(fallbackToSettingsOrHandler?: boolean | Callback<boolean>, handler?: Callback<boolean>): void {
+      const fallback = fallbackToSettingsOrHandler === true;
+      const callback = typeof fallbackToSettingsOrHandler === "function" ? fallbackToSettingsOrHandler : handler;
+      void requestPermission(fallback).then((granted) => {
+        if (callback) safely("promptForPushNotificationsWithUserResponse", () => callback(granted));
+      });
+    },
     getDeviceState,
-    /** v4 opt-out: true bildirimleri kapatır, false açar (izin istemez). */
+    /** v4 opt-out: true bildirimleri kapatır, false açar. */
     disablePush: (disable: boolean) => (disable ? kus.optOut() : kus.optIn()),
-    clearOneSignalNotifications: () => kus.clearNotifications(),
+    clearOneSignalNotifications: () => kus.clearAll(),
+    removeNotification: (id: number) => kus.removeNotification(id),
+    removeGroupedNotifications: (group: string) => kus.removeGroupedNotifications(group),
     setRequiresUserPrivacyConsent: setConsentRequired,
     provideUserConsent: setConsentGiven,
-    requiresUserPrivacyConsent: async (): Promise<boolean> => consentRequired,
-    userProvidedPrivacyConsent: async (): Promise<boolean> => consentGiven,
-    clearHandlers,
-    addPermissionObserver: ignored("addPermissionObserver", "izin değişikliği izlenmiyor"),
-    clearPermissionObservers: (): void => {},
-    addSubscriptionObserver: ignored("addSubscriptionObserver", "abonelik değişikliği izlenmiyor"),
-    clearSubscriptionObservers: (): void => {},
+    requiresUserPrivacyConsent: async (): Promise<boolean> => consent.required,
+    userProvidedPrivacyConsent: async (): Promise<boolean> => consent.given,
+    clearHandlers(): void {
+      setNotificationOpenedHandler();
+      setNotificationWillShowInForegroundHandler();
+    },
+    /** v4 izin gözlemcisi; değişiklik `{ from, to }` olarak, Android ve iOS alanlarıyla gelir. */
+    addPermissionObserver(observer: Callback<{ from: object; to: object }>): void {
+      if (typeof observer !== "function") return;
+      const state = (granted: boolean) => ({ areNotificationsEnabled: granted, hasPrompted: true, provisional: false, status: granted ? 2 : 1 });
+      v4PermissionObservers.push(
+        kus.addPermissionObserver((granted) => safely("addPermissionObserver", () => observer({ from: state(!granted), to: state(granted) }))),
+      );
+    },
+    clearPermissionObservers: () => v4PermissionObservers.splice(0).forEach((stop) => stop()),
+    /** v4 abonelik gözlemcisi: `{ from, to }`, alanları getDeviceState'teki gibi. */
+    addSubscriptionObserver(observer: Callback<{ from: object; to: object }>): void {
+      if (typeof observer !== "function") return;
+      const state = (s: KusSubscriptionState) => ({ userId: s.id ?? "", pushToken: s.token ?? "", isSubscribed: s.optedIn, isPushDisabled: !s.optedIn });
+      v4SubscriptionObservers.push(
+        kus.addSubscriptionObserver((previous, current) =>
+          safely("addSubscriptionObserver", () => observer({ from: state(previous), to: state(current) })),
+        ),
+      );
+    },
+    clearSubscriptionObservers: () => v4SubscriptionObservers.splice(0).forEach((stop) => stop()),
     setEmail: ignored("setEmail", "e-posta kanalı yok"),
     logoutEmail: ignored("logoutEmail", "e-posta kanalı yok"),
     setSMSNumber: ignored("setSMSNumber", "SMS kanalı yok"),
     logoutSMSNumber: ignored("logoutSMSNumber", "SMS kanalı yok"),
+    addEmailSubscriptionObserver: ignored("addEmailSubscriptionObserver", "e-posta kanalı yok"),
+    addSMSSubscriptionObserver: ignored("addSMSSubscriptionObserver", "SMS kanalı yok"),
     postNotification: ignored("postNotification", "bildirim sunucudan, kus_sk_ anahtarıyla gönderilir"),
-    setInAppMessageClickHandler: ignored("setInAppMessageClickHandler", "uygulama içi mesaj yok"),
-    setInAppMessageLifecycleHandler: ignored("setInAppMessageLifecycleHandler", "uygulama içi mesaj yok"),
-    addTrigger: ignored("addTrigger", "uygulama içi mesaj yok"),
-    addTriggers: ignored("addTriggers", "uygulama içi mesaj yok"),
-    removeTriggerForKey: ignored("removeTriggerForKey", "uygulama içi mesaj yok"),
-    removeTriggersForKeys: ignored("removeTriggersForKeys", "uygulama içi mesaj yok"),
-    pauseInAppMessages: ignored("pauseInAppMessages", "uygulama içi mesaj yok"),
+    setInAppMessageClickHandler: ignored("setInAppMessageClickHandler", noInAppMessages),
+    setInAppMessageLifecycleHandler: ignored("setInAppMessageLifecycleHandler", noInAppMessages),
+    addTrigger: ignored("addTrigger", noInAppMessages),
+    addTriggers: ignored("addTriggers", noInAppMessages),
+    removeTriggerForKey: ignored("removeTriggerForKey", noInAppMessages),
+    removeTriggersForKeys: ignored("removeTriggersForKeys", noInAppMessages),
+    pauseInAppMessages: ignored("pauseInAppMessages", noInAppMessages),
     sendOutcome: ignored("sendOutcome", "outcome takibi yok"),
     sendUniqueOutcome: ignored("sendUniqueOutcome", "outcome takibi yok"),
     sendOutcomeWithValue: ignored("sendOutcomeWithValue", "outcome takibi yok"),
     setLocationShared: ignored("setLocationShared", "konum toplanmaz"),
     isLocationShared: ignoredAsync("isLocationShared", false, "konum toplanmaz"),
     promptLocation: ignored("promptLocation", "konum toplanmaz"),
-    removeNotification: ignored("removeNotification", "tek bildirim silinemez; clearOneSignalNotifications kullanın"),
-    removeGroupedNotifications: ignored("removeGroupedNotifications", "tek grup silinemez; clearOneSignalNotifications kullanın"),
+    enterLiveActivity: ignored("enterLiveActivity", "Live Activity yok"),
+    exitLiveActivity: ignored("exitLiveActivity", "Live Activity yok"),
+    setLaunchURLsInApp: ignored("setLaunchURLsInApp", "adresler sistem tarayıcısında açılır"),
+    unsubscribeWhenNotificationsAreDisabled: ignored("unsubscribeWhenNotificationsAreDisabled", "izin kalkınca cihaz zaten kapalı bildirilir"),
   };
 }
 

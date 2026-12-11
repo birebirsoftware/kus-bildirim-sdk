@@ -13,14 +13,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  // React Native SDK'sının react-native'e bağlı olmayan dosyaları ve testler. index.ts native köprüyle yeniden yazılacak.
-  "include": [
-    "protocol/*.test.ts",
-    "react-native/src/protocol.ts",
-    "react-native/src/events.ts",
-    "react-native/src/types.ts",
-    "react-native/src/tags.ts",
-    "react-native/src/onesignal.ts",
-    "react-native/test"
-  ]
+  // React Native SDK'sının react-native'e bağlı olmayan dosyaları ve testler; index.ts ve native spec örnek uygulamada derlenir
+  "include": ["protocol/*.test.ts", "react-native/src/types.ts", "react-native/src/onesignal.ts", "react-native/test"]
 }

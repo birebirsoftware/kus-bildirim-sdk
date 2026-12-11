@@ -4,8 +4,17 @@
     "url": "kus_url",
     "imageUrl": "kus_image"
   },
-  "platforms": ["ios", "android", "web", "huawei"],
-  "reportedEventTypes": ["displayed", "clicked", "dismissed"],
+  "platforms": [
+    "ios",
+    "android",
+    "web",
+    "huawei"
+  ],
+  "reportedEventTypes": [
+    "displayed",
+    "clicked",
+    "dismissed"
+  ],
   "limits": {
     "subscription": {
       "token": 4096,
@@ -32,7 +41,13 @@
       "title": "Siparişiniz kargoda",
       "url": "uygulama://siparis/42",
       "imageUrl": "https://ornek.com/kargo.png",
-      "data": { "siparis": "42", "adet": 3, "ozel": { "renk": "mavi" } }
+      "data": {
+        "siparis": "42",
+        "adet": 3,
+        "ozel": {
+          "renk": "mavi"
+        }
+      }
     },
     "androidData": {
       "siparis": "42",
@@ -42,5 +57,44 @@
       "kus_url": "uygulama://siparis/42",
       "kus_image": "https://ornek.com/kargo.png"
     }
+  },
+  "registrationExample": {
+    "android": {
+      "platform": "android",
+      "token": "fcm-token",
+      "externalId": "musteri-123",
+      "externalIdAuth": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "language": "tr-TR",
+      "timezone": "Europe/Istanbul",
+      "appVersion": "2.1.0",
+      "osVersion": "16",
+      "deviceModel": "Pixel 9",
+      "tags": {
+        "seviye": "gold",
+        "sehir": ""
+      },
+      "subscribed": true
+    },
+    "ios": {
+      "platform": "ios",
+      "token": "a1b2c3d4",
+      "environment": "sandbox",
+      "externalId": null,
+      "language": "tr-TR",
+      "timezone": "Europe/Istanbul",
+      "appVersion": "2.1.0",
+      "osVersion": "18.2",
+      "deviceModel": "iPhone17,1",
+      "subscribed": false
+    }
+  },
+  "eventsExample": {
+    "events": [
+      {
+        "notificationId": "8f14e45f-ceea-467f-a0e6-1c2d3b4a5f6e",
+        "subscriptionId": "7",
+        "type": "clicked"
+      }
+    ]
   }
 }

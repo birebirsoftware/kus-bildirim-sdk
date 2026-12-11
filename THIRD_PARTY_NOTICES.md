@@ -10,10 +10,18 @@ tipleri, JUnit, org.json test bağımlılığı) dağıtılmaz ve listelenmez.
 | --- | --- | --- | --- |
 | Gradle Wrapper (`gradlew`, `gradlew.bat`, `gradle-wrapper.jar`) | 9.9.2 | Apache-2.0 | `android/` |
 
+## SDK'ların bağımlılıkları (uygulamaya Maven'den kurulur, SDK'yla birlikte kopyalanmaz)
+
+| Paket | Sürüm (en düşük) | Lisans | Kullanan | Neden |
+| --- | --- | --- | --- | --- |
+| `com.google.firebase:firebase-messaging` | 24.1.2 | Apache-2.0 | `android/`, `react-native/android` | FCM token'ı ve mesajları; Android'de başka yolu yok |
+| `androidx.core:core` | 1.13.1 | Apache-2.0 | `android/`, `react-native/android` | `NotificationCompat`, izin denetimi |
+
+iOS SDK'sı yalnızca Apple'ın sistem çatılarını kullanır.
+
 ## Kullanıcının uygulamasına kurduğu (peer dependency, SDK'yla dağıtılmaz)
 
 | Paket | Lisans | Kullanan |
 | --- | --- | --- |
-| `expo-notifications` | MIT | `react-native/` (native köprüye geçişte kalkacak) |
-| `expo-application` | MIT | `react-native/` (native köprüye geçişte kalkacak) |
-| `react-native` | MIT | `react-native/` |
+| `react-native` (0.80+) | MIT | `react-native/` |
+| `expo` (yalnızca Expo uygulamasında, config plugin için) | MIT | `react-native/app.plugin.js` |

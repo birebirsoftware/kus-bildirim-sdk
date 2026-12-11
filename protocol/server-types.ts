@@ -1,11 +1,19 @@
-// SDK'ların gönderdiği gövdelerin sunucunun kabul ettiği gövdeler olduğunu tip düzeyinde denetler: `bun run check:server`.
-// Sunucu reposu (private) bu reponun yanında, ../kus-bildirim'de durmalıdır. Çalıştırılmaz, yalnızca typecheck edilir.
+// SDK'ların gönderdiği gövdeler sunucunun kabul ettiği gövdeler mi: `bun run check:server` ile typecheck edilir, çalıştırılmaz.
+// Native SDK'ların testleri ürettikleri gövdeyi contract.json'daki örneklerle karşılaştırır; burası örnekleri sunucunun
+// tipleriyle. Sunucu reposu (private) bu reponun yanında, ../kus-bildirim'de durmalıdır.
 import type * as core from "../../kus-bildirim/packages/core/src";
-import type * as rn from "../react-native/src/protocol";
+import contract from "./contract.json";
 
-// React Native SDK'sının gönderdiği her gövde sunucunun kabul ettiği bir gövdedir.
-export const rnSubscription: core.SubscriptionRequest = {} as rn.SubscriptionRequest;
-export const rnEvents: core.RecordEventsRequest = {} as rn.RecordEventsRequest;
-// Sunucunun yanıtı ve bildirdiği olay türleri SDK'nın beklediği biçimdedir.
-export const rnResponse: rn.SubscriptionResponse = {} as core.SubscriptionResponse;
-export const rnEventTypes: rn.ReportedEventType = {} as core.ReportedEventType;
+// JSON içe aktarımında sabit değerler (platform: "ios") metin türüne genişler; sunucunun birleşim türleri de genişletilir.
+type Loose<T> = { [K in keyof T]: T[K] extends string | undefined ? string | Extract<T[K], undefined> : T[K] };
+// Örnekte sunucunun tanımadığı alan yok
+type NoExtraKeys<A, B> = [Exclude<keyof A, keyof B>] extends [never] ? true : never;
+
+const { android, ios } = contract.registrationExample;
+export const androidBody: Loose<core.SubscriptionRequest> = android;
+export const iosBody: Loose<core.SubscriptionRequest> = ios;
+export const androidKeys: NoExtraKeys<typeof android, core.SubscriptionRequest> = true;
+export const iosKeys: NoExtraKeys<typeof ios, core.SubscriptionRequest> = true;
+
+export const events: { events: Loose<core.NotificationEvent>[] } = contract.eventsExample;
+export const eventKeys: NoExtraKeys<(typeof contract.eventsExample.events)[number], core.NotificationEvent> = true;
