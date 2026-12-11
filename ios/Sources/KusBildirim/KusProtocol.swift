@@ -7,7 +7,15 @@ enum KusProtocol {
         static let notificationId = "kus_nid"
         static let url = "kus_url"
         static let imageUrl = "kus_image"
+        /// `[{id, text}]` JSON dizisi; NSE bunlardan kategori kurar.
+        static let buttons = "kus_buttons"
+        static let badgeIncrement = "kus_badge_inc"
+        /// Bütün Kuş anahtarları bu önekle başlar; müşterinin `data`'sına karışmaz.
+        static let prefix = "kus_"
     }
+
+    /// Sunucunun her görünür bildirime koyduğu `aps.category` (müşteri kendi kategorisini vermediyse).
+    static let iosCategory = "kus"
 
     enum Event {
         static let displayed = "displayed"
@@ -34,6 +42,7 @@ enum KusProtocol {
         "osVersion": 64,
         "deviceModel": 128,
         "webKey": 128,
+        "sdk": 64,
     ]
 
     /// RFC 3986'nın kodlanmayan karakterleri (yalnızca ASCII).

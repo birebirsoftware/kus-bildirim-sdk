@@ -38,6 +38,8 @@ final class EventQueue {
     private var waitingRetry = false
     /// 404 alan partinin olayları tek tek gönderilirken kalan olay sayısı.
     private var isolate = 0
+    /// Sunucu partideki aboneliği tanımıyor (410): olaylar atılır, cihaz yeniden kaydolmalı.
+    private let onUnknownSubscription: () -> Void
 
     init(
         storage: KusStorage,
@@ -46,8 +48,10 @@ final class EventQueue {
         canSend: @escaping () -> Bool,
         schedule: @escaping (TimeInterval, @escaping () -> Void) -> Void,
         log: @escaping (String) -> Void,
-        random: @escaping () -> Double = { Double.random(in: 0...1) }
+        random: @escaping () -> Double = { Double.random(in: 0...1) },
+        onUnknownSubscription: @escaping () -> Void = {}
     ) {
+        self.onUnknownSubscription = onUnknownSubscription
         self.storage = storage
         self.post = post
         self.subscriptionId = subscriptionId
@@ -108,6 +112,7 @@ final class EventQueue {
             let body = Self.body(batch.map { ($0.notificationId, $0.type) }, subscriptionId: subscription)
             let outcome: Outcome
             if let status = post(body) {
+                if status == 410 { onUnknownSubscription() }
                 outcome = Self.outcome(status, size: batch.count)
                 if outcome == .rejected { log("Olaylar reddedildi: HTTP \(status)") }
             } else {

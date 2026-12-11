@@ -2,8 +2,23 @@
   "dataKeys": {
     "notificationId": "kus_nid",
     "url": "kus_url",
-    "imageUrl": "kus_image"
+    "imageUrl": "kus_image",
+    "title": "kus_title",
+    "body": "kus_body",
+    "androidChannelId": "kus_channel",
+    "collapseKey": "kus_collapse",
+    "androidSound": "kus_sound",
+    "smallIcon": "kus_small_icon",
+    "largeIcon": "kus_large_icon",
+    "accentColor": "kus_accent_color",
+    "ledColor": "kus_led_color",
+    "androidGroup": "kus_group",
+    "data": "kus_data",
+    "buttons": "kus_buttons",
+    "badgeIncrement": "kus_badge_inc"
   },
+  "silentSound": "nil",
+  "iosCategory": "kus",
   "platforms": [
     "ios",
     "android",
@@ -26,7 +41,8 @@
       "appVersion": 64,
       "osVersion": 64,
       "deviceModel": 128,
-      "webKey": 128
+      "webKey": 128,
+      "sdk": 64
     },
     "tags": {
       "key": 128,
@@ -58,6 +74,58 @@
       "kus_image": "https://ornek.com/kargo.png"
     }
   },
+  "nativeDataExample": {
+    "message": {
+      "notificationId": "8f14e45f-ceea-467f-a0e6-1c2d3b4a5f6e",
+      "title": "Siparişiniz kargoda",
+      "body": "Yarın elinizde",
+      "url": "uygulama://siparis/42",
+      "imageUrl": "https://ornek.com/kargo.png",
+      "data": {
+        "siparis": "42",
+        "adet": 3,
+        "ozel": {
+          "renk": "mavi"
+        }
+      },
+      "collapseKey": "siparis-42",
+      "androidChannelId": "kargo",
+      "sound": null,
+      "smallIcon": "ic_kus",
+      "largeIcon": "https://ornek.com/logo.png",
+      "accentColor": "FF9900FF",
+      "androidGroup": "siparisler",
+      "buttons": [
+        {
+          "id": "takip",
+          "text": "Takip et"
+        },
+        {
+          "id": "iptal",
+          "text": "İptal",
+          "icon": "ic_iptal"
+        }
+      ],
+      "badgeIncrement": 1
+    },
+    "androidData": {
+      "kus_nid": "8f14e45f-ceea-467f-a0e6-1c2d3b4a5f6e",
+      "kus_url": "uygulama://siparis/42",
+      "kus_image": "https://ornek.com/kargo.png",
+      "kus_title": "Siparişiniz kargoda",
+      "kus_body": "Yarın elinizde",
+      "kus_channel": "kargo",
+      "kus_collapse": "siparis-42",
+      "kus_small_icon": "ic_kus",
+      "kus_large_icon": "https://ornek.com/logo.png",
+      "kus_accent_color": "FF9900FF",
+      "kus_group": "siparisler",
+      "kus_data": "{\"siparis\":\"42\",\"adet\":3,\"ozel\":{\"renk\":\"mavi\"}}",
+      "kus_buttons": "[{\"id\":\"takip\",\"text\":\"Takip et\"},{\"id\":\"iptal\",\"text\":\"İptal\",\"icon\":\"ic_iptal\"}]",
+      "kus_badge_inc": "1",
+      "kus_sound": "nil"
+    }
+  },
   "registrationExample": {
     "android": {
       "platform": "android",
@@ -73,7 +141,8 @@
         "seviye": "gold",
         "sehir": ""
       },
-      "subscribed": true
+      "subscribed": true,
+      "sdk": "kus-android/0.1.1"
     },
     "ios": {
       "platform": "ios",
@@ -85,7 +154,8 @@
       "appVersion": "2.1.0",
       "osVersion": "18.2",
       "deviceModel": "iPhone17,1",
-      "subscribed": false
+      "subscribed": false,
+      "sdk": "kus-ios/0.1.1"
     }
   },
   "eventsExample": {

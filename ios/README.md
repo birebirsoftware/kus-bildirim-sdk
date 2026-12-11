@@ -40,7 +40,7 @@ Bildirimin `url`'si tıklanınca açılır; `Info.plist`'te `KusSuppressLaunchUR
 
 ## Notification Service Extension
 
-Uygulama kapalıyken "görüntülendi" olayı ve bildirimdeki görsel için:
+Uygulama kapalıyken "görüntülendi" olayı, bildirimdeki görsel, butonlar (`buttons`) ve rozet artışı (`ios_badgeType: "Increase"`) için. Butona tıklanınca tıklama olayında `actionId` butonun id'sidir. Rozet sayacı App Group'ta tutulur; `clearAllNotifications` sıfırlar.
 
 1. **File → New → Target → Notification Service Extension**; eklenti hedefine de `KusBildirim` ürünü eklenir.
 2. İki hedefe aynı App Group eklenir; iki `Info.plist`'e `KusAppGroup` anahtarı bu değerle yazılır.

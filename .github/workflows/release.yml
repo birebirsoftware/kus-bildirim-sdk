@@ -22,6 +22,9 @@ jobs:
           tag="${GITHUB_REF_NAME#v}"
           test "$tag" = "$(grep '^kusVersion=' android/gradle.properties | cut -d= -f2)"
           test "$tag" = "$(node -p 'require("./react-native/package.json").version')"
+          # Kayıtta giden sdk alanı (sunucu bununla push biçimini seçer)
+          grep -q "\"kus-android/$tag\"" android/kus/src/main/kotlin/com/birebirsoft/kus/Registration.kt
+          grep -q "\"kus-ios/$tag\"" ios/Sources/KusBildirim/Registration.swift
 
   maven:
     needs: version

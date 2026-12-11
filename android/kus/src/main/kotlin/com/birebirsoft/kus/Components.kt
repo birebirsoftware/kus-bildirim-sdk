@@ -33,7 +33,7 @@ class KusOpenActivity : Activity() {
 
     private fun handle(intent: Intent?) {
         val notification = Display.fromExtras(intent?.extras) ?: return
-        Kus.core(this).onOpened(this, notification)
+        Kus.core(this).onOpened(this, notification, intent?.getStringExtra(Display.EXTRA_ACTION_ID))
     }
 }
 

@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.core.app.NotificationCompat
@@ -17,10 +18,12 @@ import androidx.core.content.ContextCompat
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
+import org.json.JSONArray
+import org.json.JSONException
 
 /**
- * Bildirimi SDK'nın kendisinin gösterdiği yol (uygulama açıkken gelen bildirim). Uygulama arka plandayken Kuş'un
- * bildirimini Android kendisi gösterir; ikisi aynı kanalı ve aynı ikonu kullanır.
+ * Bildirimi SDK'nın kendisinin gösterdiği yol: SDK'lı cihaza gelen veri mesajı ve uygulama açıkken gelen bildirim. Eski
+ * biçimde (bildirim bloğu) uygulama arka plandayken bildirimi Android gösterir; ikisi aynı kanalı ve ikonu kullanır.
  */
 internal object Display {
     /** FCM'in kanalsız bildirimler için kullandığı kanal. SDK onu önceden, yüksek önemle açar; iki yol aynı kanala düşer. */
@@ -31,6 +34,10 @@ internal object Display {
     const val EXTRA_BODY = "com.birebirsoft.kus.BODY"
     const val EXTRA_ANDROID_ID = "com.birebirsoft.kus.ANDROID_ID"
     const val EXTRA_NOTIFICATION_ID = "com.birebirsoft.kus.NOTIFICATION_ID"
+    const val EXTRA_ACTION_ID = "com.birebirsoft.kus.ACTION_ID"
+
+    /** Android bildirimde en fazla 3 buton gösterir. */
+    private const val MAX_BUTTONS = 3
 
     private const val IMAGE_TIMEOUT_MS = 10_000
     private const val IMAGE_MAX_BYTES = 5 * 1024 * 1024
@@ -79,6 +86,27 @@ internal object Display {
             ?: drawable(context, "ic_stat_kus_default").takeIf { it != 0 }
             ?: drawable(context, "ic_stat_onesignal_default").takeIf { it != 0 }
             ?: context.applicationInfo.icon
+
+    /** `kus_accent_color` / `kus_led_color`: ARGB hex ("FF9900FF"); bozuksa yok sayılır. */
+    private fun argb(value: String?): Int? = value?.takeIf { it.length == 8 }?.toLongOrNull(16)?.toInt()
+
+    /** Büyük ikon: https adresi ya da uygulamadaki drawable adı. */
+    private fun largeIcon(context: Context, value: String?): Bitmap? = when {
+        value.isNullOrEmpty() -> null
+        value.startsWith("https://") || value.startsWith("http://") -> downloadImage(value)
+        else -> drawable(context, value).takeIf { it != 0 }?.let { BitmapFactory.decodeResource(context.resources, it) }
+    }
+
+    /** `kus_buttons`: `[{id, text, icon?}]` JSON'u. */
+    private fun buttons(value: String?): List<Triple<String, String, String?>> = try {
+        val array = JSONArray(value ?: return emptyList())
+        (0 until minOf(array.length(), MAX_BUTTONS)).map { i ->
+            array.getJSONObject(i).let { Triple(it.getString("id"), it.getString("text"), it.optString("icon").ifEmpty { null }) }
+        }
+    } catch (e: JSONException) {
+        Logger.warn("Bildirimin butonları okunamadı", e)
+        emptyList()
+    }
 
     private fun accentColor(context: Context): Int? =
         metaData(context)?.getInt("com.google.firebase.messaging.default_notification_color")?.takeIf { it != 0 }
@@ -151,9 +179,11 @@ internal object Display {
         val open = Intent(context, KusOpenActivity::class.java).putExtras(payloadExtras(notification))
         val dismiss = Intent(context, KusDismissReceiver::class.java).putExtra(EXTRA_NOTIFICATION_ID, notification.notificationId)
         val image = notification.imageUrl?.let(::downloadImage)
+        // Veri mesajındaki görünüm alanları; sistemin de gösterebildiği biçimde yoktur
+        val style = notification.rawPayload
 
         val builder = NotificationCompat.Builder(context, channel(context, channelId))
-            .setSmallIcon(smallIcon(context))
+            .setSmallIcon(style[Protocol.DATA_SMALL_ICON]?.let { drawable(context, it) }?.takeIf { it != 0 } ?: smallIcon(context))
             .setContentTitle(notification.title)
             .setContentText(notification.body)
             .setStyle(
@@ -168,7 +198,25 @@ internal object Display {
             .setSilent(silent)
             .setContentIntent(PendingIntent.getActivity(context, id, open, flags))
             .setDeleteIntent(PendingIntent.getBroadcast(context, id, dismiss, flags))
-        accentColor(context)?.let(builder::setColor)
+        (argb(style[Protocol.DATA_ACCENT_COLOR]) ?: accentColor(context))?.let(builder::setColor)
+        largeIcon(context, style[Protocol.DATA_LARGE_ICON])?.let(builder::setLargeIcon)
+        style[Protocol.DATA_GROUP]?.let(builder::setGroup)
+        // Android 8+ ışığı ve sesi kanal belirler; bu ikisi yalnızca eski sürümlerde işler
+        if (Build.VERSION.SDK_INT < 26) {
+            argb(style[Protocol.DATA_LED_COLOR])?.let { builder.setLights(it, 1000, 1000) }
+            style[Protocol.DATA_SOUND]?.takeIf { !silent && it != Protocol.SILENT_SOUND }?.let {
+                builder.setSound(Uri.parse("android.resource://${context.packageName}/raw/$it"))
+            }
+        }
+        buttons(style[Protocol.DATA_BUTTONS]).forEachIndexed { index, (actionId, text, icon) ->
+            // Her buton ayrı PendingIntent olmalı: Android, eylemi ve isteği aynı intent'leri tek kayıt sayar
+            val action = Intent(context, KusOpenActivity::class.java)
+                .setAction("com.birebirsoft.kus.BUTTON.$id.$index")
+                .putExtras(payloadExtras(notification))
+                .putExtra(EXTRA_ACTION_ID, actionId)
+            val iconId = icon?.let { drawable(context, it) } ?: 0
+            builder.addAction(iconId, text, PendingIntent.getActivity(context, id, action, flags))
+        }
 
         return try {
             manager.notify(tag, id, builder.build())

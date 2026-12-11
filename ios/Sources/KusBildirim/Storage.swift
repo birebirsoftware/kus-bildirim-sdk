@@ -57,4 +57,6 @@ enum Keys {
     static let eventsSeen = "events_seen"
     /// Son başarılı etiketsiz kaydın gövdesi ve zamanı: değişmeyen kayıt her açılışta tekrar gönderilmez.
     static let lastRegistration = "last_registration"
+    /// NSE'nin `kus_badge_inc` ile artırdığı rozet sayısı.
+    static let badgeCount = "badge_count"
 }

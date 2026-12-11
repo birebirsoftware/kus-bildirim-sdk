@@ -38,6 +38,15 @@ class KurallarTest {
     }
 
     @Test
+    fun aboneligiTanimayanSunucuYenidenKaydettirir() {
+        var reRegister = 0
+        val queue = EventQueue(MemoryStorage(), { 410 }, { "7" }, { true }, { _, _ -> }, {}, onUnknownSubscription = { reRegister++ })
+        queue.add(Protocol.EVENT_DISPLAYED, "n1")
+        assertEquals(1, reRegister)
+        assertEquals(0, queue.size)
+    }
+
+    @Test
     fun agYokkenOlayAtilmaz() {
         val timers = mutableListOf<() -> Unit>()
         var online = false

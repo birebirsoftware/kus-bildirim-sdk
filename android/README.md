@@ -50,4 +50,6 @@ Tüm çağrılar herhangi bir iş parçacığından yapılabilir; ağ ve disk i�
 - **Kanal:** gönderimde verilen kanal, yoksa FCM'in `default_notification_channel_id` meta-data'sı, yoksa SDK'nın oluşturduğu varsayılan kanal (yüksek önem).
 - **Adresler:** bildirimin `url`'si tıklanınca açılır. `com.birebirsoft.kus.suppressLaunchURLs` meta-data'sı `true` ise açılmaz; adres tıklama olayında yine gelir.
 
-Uygulama kapalıyken Kuş'un `notification` alanlı FCM mesajını Android kendisi gösterir. Bildirimi SDK yalnızca uygulama açıkken veya mesaj yalnızca veri taşıyorsa gösterir. Kapatılma olayı ve büyük görsel de yalnızca bu durumda çalışır.
+- **Gönderimdeki görünüm alanları:** `small_icon`, `large_icon` (drawable adı veya https adresi), `android_accent_color`, `android_led_color`, `android_group`, `android_sound` (res/raw'daki dosya; `nil` sessiz) ve en fazla 3 buton (`buttons`). Butona tıklanınca tıklama olayında `actionId` butonun id'sidir.
+
+SDK 0.1.1'den itibaren cihaz kayıtta `sdk` alanını gönderir; sunucu bu cihazlara bildirimi yalnızca veri mesajı olarak yollar ve bildirimi uygulama kapalıyken de SDK gösterir. Böylece görüntülenme ve kapatılma olayları, görsel, butonlar ve görünüm alanları her durumda çalışır. Gönderimdeki `data` türleri korunarak gelir (metin olmayan değerler JSON metni olarak). Eski sürümle kaydolan cihazda bildirimi uygulama kapalıyken Android kendisi gösterir.

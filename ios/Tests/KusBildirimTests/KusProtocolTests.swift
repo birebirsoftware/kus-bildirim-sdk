@@ -17,6 +17,10 @@ final class KusProtocolTests: XCTestCase {
         XCTAssertEqual(keys["notificationId"], KusProtocol.DataKey.notificationId)
         XCTAssertEqual(keys["url"], KusProtocol.DataKey.url)
         XCTAssertEqual(keys["imageUrl"], KusProtocol.DataKey.imageUrl)
+        XCTAssertEqual(keys["buttons"], KusProtocol.DataKey.buttons)
+        XCTAssertEqual(keys["badgeIncrement"], KusProtocol.DataKey.badgeIncrement)
+        XCTAssertEqual(try contract()["iosCategory"] as? String, KusProtocol.iosCategory)
+        XCTAssertTrue(keys.values.allSatisfy { $0.hasPrefix(KusProtocol.DataKey.prefix) })
     }
 
     func testOlayTurleri() throws {
@@ -41,6 +45,7 @@ final class KusProtocolTests: XCTestCase {
         userInfo["kus_nid"] = message["notificationId"]
         userInfo["kus_url"] = message["url"]
         userInfo["kus_image"] = message["imageUrl"]
+        userInfo["kus_buttons"] = [["id": "takip", "text": "Takip et"]]
         userInfo["aps"] = ["alert": ["title": "T", "body": "B"], "badge": 2, "mutable-content": 1]
 
         let notification = Payload.parse(userInfo)
@@ -60,7 +65,7 @@ final class KusProtocolTests: XCTestCase {
         let storage = MemoryStorage()
         storage.putBool(Keys.externalIdSet, true)
         var device: [String: String?] = [:]
-        for key in ["language", "timezone", "appVersion", "osVersion", "deviceModel"] { device[key] = example[key] as? String }
+        for key in ["language", "timezone", "appVersion", "osVersion", "deviceModel", "sdk"] { device[key] = example[key] as? String }
 
         let body = Registration.body(
             storage: storage, platform: "ios", token: example["token"] as! String, environment: "sandbox",

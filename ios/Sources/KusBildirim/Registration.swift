@@ -2,6 +2,9 @@ import Foundation
 
 /// Cihaz kaydının gövdesi (`POST /v1/apps/:appId/subscriptions`). Android'deki kayıtla aynı kurallar; UIKit'e bağlı değildir.
 enum Registration {
+    /// Kayıtta gönderilen SDK sürümü.
+    static let sdk = "kus-ios/0.1.1"
+
     /// Sunucuya gidecek `subscribed`: izin yoksa false; karar verildiyse karar; izin kalkıp geri geldiyse true. Hiçbiri
     /// değilse nil (alan gönderilmez): sunucu cihazın son durumunu korur, OneSignal'de kapatılıp aktarılan cihaz kapalı kalır.
     static func subscribed(permission: Bool, choice: Bool?, permissionOffSent: Bool) -> Bool? {

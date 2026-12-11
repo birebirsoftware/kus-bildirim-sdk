@@ -14,10 +14,9 @@ enum Payload {
         } else {
             body = aps["alert"] as? String
         }
-        let ownKeys: Set<String> = ["aps", KusProtocol.DataKey.notificationId, KusProtocol.DataKey.url, KusProtocol.DataKey.imageUrl]
         var data: [String: Any] = [:]
         for (key, value) in userInfo {
-            if let key = key as? String, !ownKeys.contains(key) { data[key] = value }
+            if let key = key as? String, key != "aps", !key.hasPrefix(KusProtocol.DataKey.prefix) { data[key] = value }
         }
         let string = { (key: String) -> String? in (userInfo[key] as? String).flatMap { $0.isEmpty ? nil : $0 } }
         return KusNotification(

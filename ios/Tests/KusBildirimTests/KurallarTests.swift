@@ -15,6 +15,17 @@ final class KurallarTests: XCTestCase {
         XCTAssertFalse(Registration.isRecent(signature, stamp: nil, now: 1_000))
     }
 
+    func testAboneligiTanimayanSunucuYenidenKaydettirir() {
+        var reRegister = 0
+        let queue = EventQueue(
+            storage: MemoryStorage(), post: { _ in 410 }, subscriptionId: { "7" }, canSend: { true }, schedule: { _, _ in }, log: { _ in },
+            onUnknownSubscription: { reRegister += 1 }
+        )
+        queue.add(KusProtocol.Event.displayed, notificationId: "n1")
+        XCTAssertEqual(reRegister, 1)
+        XCTAssertEqual(queue.size, 0)
+    }
+
     func testAgYokkenOlayAtilmaz() {
         var timers: [() -> Void] = []
         var online = false

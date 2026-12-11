@@ -5,6 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Sabitler ve push verisi okuması protocol/contract.json ile aynı mı. */
@@ -22,9 +23,26 @@ class ProtocolTest {
     @Test
     fun pushVerisindekiKusAlanlari() {
         val keys = contract.getJSONObject("dataKeys")
-        assertEquals(keys.getString("notificationId"), Protocol.DATA_NOTIFICATION_ID)
-        assertEquals(keys.getString("url"), Protocol.DATA_URL)
-        assertEquals(keys.getString("imageUrl"), Protocol.DATA_IMAGE_URL)
+        assertEquals(keys.keys().asSequence().associateWith { keys.getString(it) }, Protocol.DATA_KEYS)
+        assertEquals(contract.getString("silentSound"), Protocol.SILENT_SOUND)
+        assertTrue(Protocol.DATA_KEYS.values.all { it.startsWith(Protocol.DATA_PREFIX) })
+    }
+
+    @Test
+    fun veriMesajiAyniBildirimeDoner() {
+        val example = contract.getJSONObject("nativeDataExample")
+        val message = example.getJSONObject("message")
+        val androidData = example.getJSONObject("androidData")
+        val raw = androidData.keys().asSequence().associateWith { androidData.getString(it) }
+
+        val notification = Payload.parse(raw, title = null, body = null)
+
+        assertEquals(message.getString("notificationId"), notification.notificationId)
+        assertEquals(message.getString("title"), notification.title)
+        assertEquals(message.getString("body"), notification.body)
+        assertEquals(message.getString("url"), notification.url)
+        // Müşterinin data'sı kus_data'dan, eski biçimdeki gibi metin olarak; Kuş alanları karışmaz
+        assertEquals(mapOf("siparis" to "42", "adet" to "3", "ozel" to "{\"renk\":\"mavi\"}"), notification.data)
     }
 
     @Test
@@ -78,7 +96,7 @@ class ProtocolTest {
         storage.putBoolean(Keys.EXTERNAL_ID_SET, true)
         storage.put(Keys.EXTERNAL_ID, example.getString("externalId"))
         storage.put(Keys.EXTERNAL_ID_AUTH, example.getString("externalIdAuth"))
-        val device = listOf("language", "timezone", "appVersion", "osVersion", "deviceModel").associateWith { example.getString(it) }
+        val device = listOf("language", "timezone", "appVersion", "osVersion", "deviceModel", "sdk").associateWith { example.getString(it) }
         val tags = example.getJSONObject("tags").let { t -> t.keys().asSequence().associateWith { t.getString(it) } }
 
         val body = Registration.body(storage, "android", example.getString("token"), subscribed = true, tags = tags, device = device)

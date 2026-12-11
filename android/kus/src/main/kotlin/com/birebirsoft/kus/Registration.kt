@@ -4,6 +4,9 @@ import org.json.JSONObject
 
 /** Cihaz kaydının kuralları. iOS'taki Registration ile aynı; Android'e bağlı değildir. */
 internal object Registration {
+    /** Kayıtta gönderilen SDK sürümü. Sunucu bunu görünce Android'e veri mesajı gönderir; bildirimi SDK gösterir. */
+    const val SDK = "kus-android/0.1.1"
+
     /**
      * Sunucuya gidecek `subscribed`: izin yoksa false; karar verildiyse karar; izin kalkıp geri geldiyse true. Hiçbiri
      * değilse null (alan gönderilmez): sunucu cihazın son durumunu korur, OneSignal'de kapatılıp aktarılan cihaz kapalı kalır.

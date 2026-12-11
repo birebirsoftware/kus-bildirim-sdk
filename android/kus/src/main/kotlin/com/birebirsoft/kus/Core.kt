@@ -59,6 +59,11 @@ internal class Core(val context: Context) {
         canSend = ::canSend,
         schedule = { delay, task -> worker.schedule({ guarded(task) }, delay, TimeUnit.MILLISECONDS) },
         log = { Logger.warn(it) },
+        // Sunucu bu aboneliği tanımıyor (silinmiş, başka uygulamaya geçilmiş): cihaz yeniden kaydolur
+        onUnknownSubscription = {
+            storage.put(Keys.LAST_REGISTRATION, null)
+            requestRegistration()
+        },
     )
 
     private val clickListeners = CopyOnWriteArrayList<KusClickListener>()
@@ -278,6 +283,7 @@ internal class Core(val context: Context) {
             "appVersion" to appVersion,
             "osVersion" to Build.VERSION.RELEASE,
             "deviceModel" to Build.MODEL,
+            "sdk" to Registration.SDK,
         )
     }
 
@@ -453,13 +459,18 @@ internal class Core(val context: Context) {
     fun onMessage(message: RemoteMessage): Boolean {
         // Kuş dışı mesajlar (başka bir sağlayıcı, Firebase konsolu) uygulamanın kendi koduna kalır
         val notificationId = message.data[Protocol.DATA_NOTIFICATION_ID] ?: return false
-        // Bildirim bloğu yoksa sessiz push: gösterilecek bir şey yok
-        val visible = message.notification ?: return true
         val androidId = notificationId.hashCode()
-        val notification = Payload.parse(message.data, visible.title, visible.body, androidId)
+        // İki biçim: SDK'lı cihaza veri mesajı (görünüm kus_* alanlarında) ya da sistemin de gösterebildiği bildirim bloğu
+        val visible = message.notification
+        val notification = Payload.parse(message.data, visible?.title, visible?.body, androidId)
+        // Başlık ve metin yoksa sessiz push: gösterilecek bir şey yok
+        if (notification.title == null && notification.body == null) return true
+        val channelId = visible?.channelId ?: message.data[Protocol.DATA_CHANNEL]
+        val tag = visible?.tag ?: message.data[Protocol.DATA_COLLAPSE]
+        val silent = if (visible != null) visible.sound == null else message.data[Protocol.DATA_SOUND] == Protocol.SILENT_SOUND
         val show = {
             work {
-                if (Display.show(context, notification, visible.channelId, visible.tag, silent = visible.sound == null)) {
+                if (Display.show(context, notification, channelId, tag, silent)) {
                     events.add(Protocol.EVENT_DISPLAYED, notification.notificationId)
                 }
             }
@@ -485,8 +496,12 @@ internal class Core(val context: Context) {
     // --- Tıklama ---
 
     /** SDK'nın gösterdiği bildirime tıklandı (KusOpenActivity). */
-    fun onOpened(activity: Activity, notification: KusNotification) {
-        click(notification)
+    fun onOpened(activity: Activity, notification: KusNotification, actionId: String?) {
+        // autoCancel yalnızca bildirimin kendisine tıklanınca kapatır; butonda SDK kapatır
+        if (actionId != null) {
+            NotificationManagerCompat.from(context).cancel(notification.rawPayload[Protocol.DATA_COLLAPSE], notification.androidNotificationId)
+        }
+        click(notification, actionId)
         if (!openUrl(notification.url)) {
             context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
                 activity.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED))
@@ -516,9 +531,9 @@ internal class Core(val context: Context) {
         openUrl(notification.url)
     }
 
-    private fun click(notification: KusNotification) {
+    private fun click(notification: KusNotification, actionId: String? = null) {
         work { events.add(Protocol.EVENT_CLICKED, notification.notificationId) }
-        val event = KusClickEvent(notification, actionId = null)
+        val event = KusClickEvent(notification, actionId)
         onMain {
             if (clickListeners.isEmpty()) pendingClick = event
             else notifyEach(clickListeners, "click") { it.onClick(event) }

@@ -164,7 +164,12 @@ sunucu reposu private olduğu için bu ikisi yalnızca yerelde (kardeş klasör 
   satırı ve `initialize` değişir.
 - **Web:** `<script>` adresi ve service worker dosyası değişir, `OneSignalDeferred` kodu aynı kalır.
 
-## 4. Sunucuda gereken değişiklikler (kus-bildirim reposunda, bu oturumda yapılmadı)
+## 4. Sunucuda gereken değişiklikler (kus-bildirim reposunda)
+
+2026-12-12: 1, 2, 3, 4, 6, 7, 9 ve 10 sunucuda yazıldı; ayrıca `/events`, partideki aboneliklerin hiçbiri yoksa 410
+döner. SDK 0.1.1 bunlara göre güncellendi: kayıtta `sdk`, Android'de veri mesajını SDK gösterir (görünüm alanları,
+butonlar, `kus_data`), iOS'ta `kus` kategorisi (kapatılma olayı), NSE'de butonlar ve rozet artışı, 410'da yeniden kayıt.
+Açık: 5 (CORS, Web SDK ile), 8 (JWT), `/events`'te `actionId`.
 
 Önem sırasıyla:
 
@@ -245,7 +250,9 @@ Kalan:
   `com.birebirsoft` ad alanı doğrulaması (DNS TXT) + `CENTRAL_USERNAME`/`CENTRAL_PASSWORD`; GPG anahtarı +
   `SIGNING_KEY`/`SIGNING_PASSWORD`. Sonra `v0.1.1` gibi yeni bir etiket gönderilir (v0.1.0 etiketi iş akışından önce
   atıldı). SPM `v0.1.0` etiketiyle yayında (2026-12-11).
-- §4'teki sunucu değişiklikleri (özellikle 1 ve 2: arka plan olayları ve butonlar bunlara bağlı).
+- Sunucunun §4 değişikliklerinin yayına alınması; SDK 0.1.1 onlarla uyumlu, eski sunucuyla da çalışır (`sdk` alanını
+  tanımayan sunucu bildirimi eski biçimde gönderir).
+- Kayıt yanıtındaki `subscribed` ve `tags` ile `getTags` / `optedIn`'i sunucudaki duruma eşitlemek (sunucu hazır).
 - Bilinen küçük işler: Android'de `Core` ilk oluşurken ayarları ana iş parçacığında okur (ilk açılışta kısa bekleme);
   React Native'de bekleyen tıklama hem native'de hem JS'te tutulur (native'e `stopClickEvents` eklenince JS kopyası
   kalkar).

@@ -17,6 +17,8 @@ describe.skipIf(!available)("contract.json sunucuyla aynı", async () => {
 
   test("push verisindeki Kuş alanları", () => {
     expect(contract.dataKeys).toEqual(core.KUS_DATA_KEYS);
+    expect(contract.silentSound).toBe(core.KUS_SILENT_SOUND);
+    expect(contract.iosCategory).toBe(core.KUS_IOS_CATEGORY);
   });
 
   test("platformlar ve olay türleri", () => {
@@ -36,5 +38,9 @@ describe.skipIf(!available)("contract.json sunucuyla aynı", async () => {
 
   test("Android push verisi örneği sunucunun ürettiğiyle aynı", () => {
     expect(core.kusData(contract.pushDataExample.message)).toEqual(contract.pushDataExample.androidData);
+  });
+
+  test("SDK'lı Android cihazın veri mesajı örneği sunucunun ürettiğiyle aynı", () => {
+    expect(core.kusNativeData(contract.nativeDataExample.message)).toEqual(contract.nativeDataExample.androidData);
   });
 });

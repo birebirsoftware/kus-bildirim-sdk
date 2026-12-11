@@ -20,6 +20,8 @@ internal class EventQueue(
     private val schedule: (delayMs: Long, task: () -> Unit) -> Unit,
     private val log: (String) -> Unit,
     private val random: () -> Double = Math::random,
+    /** Sunucu partideki aboneliği tanımıyor (410): olaylar atılır, cihaz yeniden kaydolmalı. */
+    private val onUnknownSubscription: () -> Unit = {},
 ) {
     private class Event(val notificationId: String, val type: String)
 
@@ -97,6 +99,7 @@ internal class EventQueue(
             )
             val outcome = try {
                 val status = post(body)
+                if (status == 410) onUnknownSubscription()
                 outcomeOf(status, batch.size).also { if (it == Outcome.REJECTED) log("Olaylar reddedildi: HTTP $status") }
             } catch (e: Exception) {
                 log("Olaylar gönderilemedi: ${e.message}")

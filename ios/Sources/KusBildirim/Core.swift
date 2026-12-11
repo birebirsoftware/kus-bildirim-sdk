@@ -28,7 +28,12 @@ final class Core: NSObject {
         subscriptionId: { [unowned self] in storage.get(Keys.subscriptionId) },
         canSend: { [unowned self] in canSend },
         schedule: { [unowned self] delay, task in queue.asyncAfter(deadline: .now() + delay, execute: task) },
-        log: { Logger.warn($0) }
+        log: { Logger.warn($0) },
+        // Sunucu bu aboneliği tanımıyor (silinmiş, başka uygulamaya geçilmiş): cihaz yeniden kaydolur
+        onUnknownSubscription: { [unowned self] in
+            storage.put(Keys.lastRegistration, nil)
+            requestRegistration()
+        }
     )
 
     // Ana iş parçacığı
@@ -101,6 +106,8 @@ final class Core: NSObject {
             let center = UNUserNotificationCenter.current()
             if let existing = center.delegate, existing !== self { previousDelegate = existing }
             center.delegate = self
+            // Kapatılma olayı için: sunucu her görünür bildirimi bu kategoriyle gönderir
+            Categories.add(UNNotificationCategory(identifier: KusProtocol.iosCategory, actions: [], intentIdentifiers: [], options: .customDismissAction))
             NotificationCenter.default.addObserver(self, selector: #selector(didBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
         }
     }
@@ -236,6 +243,7 @@ final class Core: NSObject {
             "appVersion": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
             "osVersion": UIDevice.current.systemVersion,
             "deviceModel": model,
+            "sdk": Registration.sdk,
         ]
     }
 
@@ -447,6 +455,7 @@ final class Core: NSObject {
     }
 
     func clearAll() {
+        storage.put(Keys.badgeCount, nil)
         let center = UNUserNotificationCenter.current()
         center.removeAllDeliveredNotifications()
         if #available(iOS 16.0, *) {

@@ -9,7 +9,7 @@ değiştirsin; geri kalan kod aynı davranışla çalışsın. Envanter ve yol h
 
 ## Durum
 
-Sürüm 0.1.0, henüz hiçbir paket yayımlanmadı.
+Sürüm 0.1.1. iOS (SPM) `v0.1.0` etiketiyle yayında; npm ve Maven Central yayını hesaplar açılınca etiketle yapılır.
 
 | Klasör | Ne | Durum |
 | --- | --- | --- |

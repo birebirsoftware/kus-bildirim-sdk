@@ -107,5 +107,29 @@ final class ServiceExtensionTests: XCTestCase {
         wait(for: [delivered], timeout: 30)
         XCTAssertTrue(FakeNetwork.events.isEmpty)
     }
+
+    func testRozetArtisiSayactanHesaplanir() {
+        let storage = MemoryStorage()
+        let content = UNMutableNotificationContent()
+        KusNotificationServiceExtension.applyBadge(["kus_badge_inc": 2], to: content, storage: storage)
+        XCTAssertEqual(content.badge, 2)
+        KusNotificationServiceExtension.applyBadge(["kus_badge_inc": -5], to: content, storage: storage)
+        XCTAssertEqual(content.badge, 0)
+        content.badge = 4
+        KusNotificationServiceExtension.applyBadge([:], to: content, storage: storage)
+        KusNotificationServiceExtension.applyBadge(["kus_badge_inc": 1], to: content, storage: storage)
+        XCTAssertEqual(content.badge, 5)
+    }
+
+    func testButonlarKategoriOlur() throws {
+        let buttons: [AnyHashable: Any] = ["kus_buttons": [["id": "takip", "text": "Takip et"], ["id": "iptal", "text": "İptal", "icon": "x"]]]
+        let category = try XCTUnwrap(KusNotificationServiceExtension.buttonCategory(buttons, current: "kus"))
+        XCTAssertEqual(category.actions.map(\.identifier), ["takip", "iptal"])
+        XCTAssertTrue(category.options.contains(.customDismissAction))
+        // Aynı butonlar aynı kategori; müşterinin kendi kategorisine dokunulmaz
+        XCTAssertEqual(KusNotificationServiceExtension.buttonCategory(buttons, current: "")?.identifier, category.identifier)
+        XCTAssertNil(KusNotificationServiceExtension.buttonCategory(buttons, current: "musteri"))
+        XCTAssertNil(KusNotificationServiceExtension.buttonCategory([:], current: "kus"))
+    }
 }
 #endif

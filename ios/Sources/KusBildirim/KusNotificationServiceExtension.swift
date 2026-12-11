@@ -10,7 +10,7 @@ import UserNotifications
 /// ```
 ///
 /// Olay için uygulama ile eklenti aynı App Group'ta olmalı ve ikisinin Info.plist'inde `KusAppGroup` grubun adını taşımalı.
-/// Sunucu `mutable-content` bayrağını koyduğunda çalışır.
+/// Sunucu her görünür bildirime `mutable-content` koyar. Eklenti ayrıca bildirimin butonlarını ve rozet artışını uygular.
 open class KusNotificationServiceExtension: UNNotificationServiceExtension {
     private var contentHandler: ((UNNotificationContent) -> Void)?
     private var content: UNMutableNotificationContent?
@@ -19,10 +19,19 @@ open class KusNotificationServiceExtension: UNNotificationServiceExtension {
         self.contentHandler = contentHandler
         guard let content = request.content.mutableCopy() as? UNMutableNotificationContent else { return contentHandler(request.content) }
         self.content = content
-        let notification = Payload.parse(request.content.userInfo, requestIdentifier: request.identifier)
+        let userInfo = request.content.userInfo
+        let notification = Payload.parse(userInfo, requestIdentifier: request.identifier)
+        Self.applyBadge(userInfo, to: content)
 
-        // Olay ve görsel aynı anda: eklentinin süresi (~30 sn) ikisini sırayla beklemeye yetmeyebilir
+        // Olay, görsel ve butonlar aynı anda: eklentinin süresi (~30 sn) hepsini sırayla beklemeye yetmeyebilir
         let group = DispatchGroup()
+        if let category = Self.buttonCategory(userInfo, current: content.categoryIdentifier) {
+            group.enter()
+            Categories.add(category) {
+                content.categoryIdentifier = category.identifier
+                group.leave()
+            }
+        }
         DispatchQueue.global(qos: .utility).async(group: group) { Self.reportDisplayed(notification.notificationId) }
         DispatchQueue.global(qos: .userInitiated).async(group: group) {
             if let link = notification.imageUrl, let attachment = Self.attachment(link) { content.attachments = [attachment] }
@@ -42,6 +51,35 @@ open class KusNotificationServiceExtension: UNNotificationServiceExtension {
         contentHandler = nil
         objc_sync_exit(self)
         if let handler, let content { handler(content) }
+    }
+
+    /// `kus_badge_inc` kadar rozeti artırır (negatifse azaltır). iOS rozetin değerini vermez; sayaç App Group'ta tutulur.
+    // shortcut: uygulamanın kendi koyduğu rozet sayaca yansımaz (clearAll sıfırlar); gerekirse uygulama rozeti Kus üzerinden ayarlasın
+    static func applyBadge(_ userInfo: [AnyHashable: Any], to content: UNMutableNotificationContent, storage: KusStorage = DefaultsStorage()) {
+        if let increment = userInfo[KusProtocol.DataKey.badgeIncrement] as? Int {
+            let count = max(0, (storage.get(Keys.badgeCount).flatMap { Int($0) } ?? 0) + increment)
+            storage.put(Keys.badgeCount, String(count))
+            content.badge = NSNumber(value: count)
+        } else if let badge = content.badge {
+            storage.put(Keys.badgeCount, badge.stringValue)
+        }
+    }
+
+    /// `kus_buttons`'tan bildirime özel kategori. Müşteri kendi kategorisini verdiyse (`ios_category`) dokunulmaz.
+    static func buttonCategory(_ userInfo: [AnyHashable: Any], current: String) -> UNNotificationCategory? {
+        guard current.isEmpty || current == KusProtocol.iosCategory,
+              let buttons = userInfo[KusProtocol.DataKey.buttons] as? [[String: Any]] else { return nil }
+        let actions = buttons.compactMap { button -> UNNotificationAction? in
+            guard let id = button["id"] as? String, let text = button["text"] as? String else { return nil }
+            return UNNotificationAction(identifier: id, title: text, options: [.foreground])
+        }
+        guard !actions.isEmpty else { return nil }
+        // Aynı butonlar aynı kategoriyi kullanır: kategori sayısı farklı buton takımı kadar kalır
+        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
+        for byte in actions.map({ "\($0.identifier)\u{1}\($0.title)" }).joined(separator: "\u{2}").utf8 { hash = (hash ^ UInt64(byte)) &* 0x100_0000_01b3 }
+        return UNNotificationCategory(
+            identifier: "\(KusProtocol.iosCategory)_\(String(hash, radix: 16))", actions: actions, intentIdentifiers: [], options: .customDismissAction
+        )
     }
 
     /// Uygulamanın son kaydıyla (App Group) tek olay gönderir; kuyruk yok, eklentinin ömrü kısa.
@@ -79,6 +117,21 @@ open class KusNotificationServiceExtension: UNNotificationServiceExtension {
         case "image/webp": return "webp"
         case "image/heic": return "heic"
         default: return nil
+        }
+    }
+}
+/// Bildirim kategorileri uygulamanın tamamında tek liste: yenisi eklenirken uygulamanın kendi kategorileri korunur.
+enum Categories {
+    static func add(_ category: UNNotificationCategory, done: (() -> Void)? = nil) {
+        let center = UNUserNotificationCenter.current()
+        center.getNotificationCategories { existing in
+            if existing.contains(where: { $0.identifier == category.identifier && $0.actions == category.actions }) {
+                done?()
+                return
+            }
+            center.setNotificationCategories(existing.filter { $0.identifier != category.identifier }.union([category]))
+            // Ayar eşzamansız uygulanır; okuma onu bekler, bildirim kategorisi kayıtlıyken gösterilir
+            center.getNotificationCategories { _ in done?() }
         }
     }
 }
