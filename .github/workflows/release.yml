@@ -1,0 +1,74 @@
+name: Release
+
+# Sürüm etiketi (vX.Y.Z) gönderilince paketler yayımlanır. Swift Package Manager etiketi doğrudan kullanır.
+# Gereken repo secret'ları:
+#   npm: NPM_TOKEN (@birebirsoft kapsamında yayın yetkili "automation" token)
+#   Maven Central: CENTRAL_USERNAME, CENTRAL_PASSWORD (central.sonatype.com user token),
+#                  SIGNING_KEY (ASCII-armored GPG gizli anahtarı), SIGNING_PASSWORD
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Etiket, Android ve npm sürümü aynı olmalı
+      - run: |
+          tag="${GITHUB_REF_NAME#v}"
+          test "$tag" = "$(grep '^kusVersion=' android/gradle.properties | cut -d= -f2)"
+          test "$tag" = "$(node -p 'require("./react-native/package.json").version')"
+
+  maven:
+    needs: version
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - run: ./gradlew test lintRelease :kus:publishReleasePublicationToStagingRepository --console=plain
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+      # Central Portal paketi doğrular ve yayımlar (publishingType=AUTOMATIC)
+      - name: Central Portal'a yükle
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
+        run: |
+          cd kus/build/staging
+          zip -qr ../bundle.zip com -x '*maven-metadata*'
+          token=$(printf '%s:%s' "$CENTRAL_USERNAME" "$CENTRAL_PASSWORD" | base64 -w0)
+          curl --fail-with-body -sS -H "Authorization: Bearer $token" \
+            -F bundle=@../bundle.zip \
+            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=AUTOMATIC&name=kus-android-${GITHUB_REF_NAME}"
+
+  npm:
+    needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: react-native
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      # prepack native kaynakları pakete kopyalar
+      - run: npm publish --access public --provenance
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

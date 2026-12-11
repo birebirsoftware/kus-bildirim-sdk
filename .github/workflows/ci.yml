@@ -36,6 +36,16 @@ jobs:
       # Gradle wrapper'ın jar'ını resmi sağlama toplamlarıyla da doğrular
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - run: ./gradlew test lintRelease --console=plain
+      # Yayın hattı: geçici bir anahtarla imzalı Maven dosyaları üretilir (gerçek yayın release.yml'de)
+      - name: Maven yayın dosyaları (deneme imzasıyla)
+        run: |
+          export GNUPGHOME=$(mktemp -d)
+          gpg --batch --passphrase '' --quick-gen-key "Kus CI <ci@example.invalid>" ed25519 sign never
+          export SIGNING_KEY="$(gpg --armor --export-secret-keys)"
+          ./gradlew :kus:publishReleasePublicationToStagingRepository --console=plain
+          cd kus/build/staging/com/birebirsoft/kus/kus-android/*/
+          for f in *.aar *.pom *.module *-sources.jar *-javadoc.jar; do test -f "$f.asc" && test -f "$f.md5" && test -f "$f.sha1"; done
+          gpg --verify kus-android-*.pom.asc
 
   ios:
     runs-on: macos-latest

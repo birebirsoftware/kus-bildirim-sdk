@@ -235,8 +235,11 @@ Yapıldı:
 
 Kalan:
 
-- Paket yayını: npm `@birebirsoft` kapsamı, Maven Central (alan adı doğrulaması, GPG). SPM `v0.1.0` etiketiyle
-  yayında (2026-12-11).
+- Paket yayını: yayın hattı hazır (`release.yml`, etiketle tetiklenir; imzalı Maven dosyaları CI'da her push'ta
+  deneniyor). Eksik olan hesaplar ve secret'lar: npm `birebirsoft` organizasyonu + `NPM_TOKEN`; Central Portal hesabı,
+  `com.birebirsoft` ad alanı doğrulaması (DNS TXT) + `CENTRAL_USERNAME`/`CENTRAL_PASSWORD`; GPG anahtarı +
+  `SIGNING_KEY`/`SIGNING_PASSWORD`. Sonra `v0.1.1` gibi yeni bir etiket gönderilir (v0.1.0 etiketi iş akışından önce
+  atıldı). SPM `v0.1.0` etiketiyle yayında (2026-12-11).
 - §4'teki sunucu değişiklikleri (özellikle 1 ve 2: arka plan olayları ve butonlar bunlara bağlı).
 - İlk gerçek APNs gönderiminde Notification Service Extension'ın cihazda çalıştığına bakılmalı (`simctl push`
   eklentiyi çalıştırmaz; mantığı simülatör testi doğruluyor).
