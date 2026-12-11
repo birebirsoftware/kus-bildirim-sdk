@@ -40,7 +40,7 @@ jobs:
       - name: Maven yayın dosyaları (deneme imzasıyla)
         run: |
           export GNUPGHOME=$(mktemp -d)
-          gpg --batch --passphrase '' --quick-gen-key "Kus CI <ci@example.invalid>" ed25519 sign never
+          gpg --batch --passphrase '' --quick-gen-key "Kus CI <ci@example.invalid>" rsa3072 sign never
           export SIGNING_KEY="$(gpg --armor --export-secret-keys)"
           ./gradlew :kus:publishReleasePublicationToStagingRepository --console=plain
           cd kus/build/staging/com/birebirsoft/kus/kus-android/*/
