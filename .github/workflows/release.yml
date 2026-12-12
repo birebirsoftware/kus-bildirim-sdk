@@ -2,7 +2,7 @@ name: Release
 
 # Sürüm etiketi (vX.Y.Z) gönderilince paketler yayımlanır. Swift Package Manager etiketi doğrudan kullanır.
 # Gereken repo secret'ları:
-#   npm: NPM_TOKEN (@birebirsoft kapsamında yayın yetkili "automation" token)
+#   npm: secret yok; npmjs.com'da paketin Trusted Publisher'ı bu repo ve release.yml (npm publish izinli)
 #   Maven Central: CENTRAL_USERNAME, CENTRAL_PASSWORD (central.sonatype.com user token),
 #                  SIGNING_KEY (ASCII-armored GPG gizli anahtarı), SIGNING_PASSWORD
 on:
@@ -69,9 +69,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          # Trusted publishing (OIDC, token yok) npm 11.5.1+ ister; Node 24 onunla gelir
+          node-version: 24
           registry-url: https://registry.npmjs.org
-      # prepack native kaynakları pakete kopyalar
-      - run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # İlk sürüm elle yayımlandıysa ya da iş yeniden çalıştırıldıysa sürüm zaten vardır
+      - id: published
+        run: echo "exists=$(npm view "$(node -p 'require("./package.json").name')@${GITHUB_REF_NAME#v}" version 2>/dev/null)" >> "$GITHUB_OUTPUT"
+      # prepack native kaynakları pakete kopyalar; npmjs.com'daki trusted publisher bu iş akışını tanır
+      - if: steps.published.outputs.exists == ''
+        run: npm publish --access public --provenance

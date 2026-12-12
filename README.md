@@ -63,10 +63,12 @@ uygulamasına kurulur.
 
 ### Sürüm yayını
 
-Sürüm üç yerde aynı yazılır: `android/gradle.properties` (`kusVersion`), `react-native/package.json` (`version`) ve
-git etiketi `vX.Y.Z`. Etiket gönderilince [release.yml](.github/workflows/release.yml) Maven Central'a
+Sürüm beş yerde aynı yazılır: `android/gradle.properties` (`kusVersion`), `react-native/package.json` (`version`),
+iki `Registration` dosyasındaki `sdk` değeri (`kus-android/X.Y.Z`, `kus-ios/X.Y.Z`) ve git etiketi `vX.Y.Z`; iş akışı
+uyuşmazsa durur. Etiket gönderilince [release.yml](.github/workflows/release.yml) Maven Central'a
 (`com.birebirsoft.kus:kus-android`) ve npm'e (`@birebirsoft/kus-react-native`) yayımlar; Swift Package Manager
-etiketi doğrudan kullanır. Gereken GitHub secret'ları iş akışının başında yazılı.
+etiketi doğrudan kullanır. npm token'sız, trusted publishing (OIDC) ile yayımlanır; Maven için gereken GitHub
+secret'ları iş akışının başında yazılı.
 
 Bağımlılık kuralları sunucu reposuyla aynıdır: sürümler birebir yazılır, 7 günden yeni yayımlanmış sürüm kurulmaz
 (`bunfig.toml`), yeni bağımlılık ayrıca onaylanır ve [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)'ye yazılır.
