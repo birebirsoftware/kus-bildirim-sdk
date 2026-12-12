@@ -245,11 +245,13 @@ Yapıldı:
 
 Kalan:
 
-- Paket yayını: yayın hattı hazır (`release.yml`, etiketle tetiklenir; imzalı Maven dosyaları CI'da her push'ta
-  deneniyor). Eksik olan hesaplar ve secret'lar: npm ilk sürümün elle yayını + paketin Trusted Publisher ayarı (organizasyon açıldı, token gerekmez); Central Portal hesabı,
-  `com.birebirsoft` ad alanı doğrulaması (DNS TXT) + `CENTRAL_USERNAME`/`CENTRAL_PASSWORD`; GPG anahtarı +
-  `SIGNING_KEY`/`SIGNING_PASSWORD`. Sonra `v0.1.1` gibi yeni bir etiket gönderilir (v0.1.0 etiketi iş akışından önce
-  atıldı). SPM `v0.1.0` etiketiyle yayında (2026-12-11).
+- Paket yayını (2026-12-12): `v0.1.1` etiketi gönderildi. SPM 0.1.1 ve npm `@birebirsoft/kus-react-native` 0.1.1
+  yayında (npm ilk sürümü elle, 2FA ile). Maven Central bekliyor: Central Portal hesabı açıldı, `com.birebirsoft` ad
+  alanı eklendi; Natro DNS'ine TXT kaydı (doğrulama kodu panelde) girilip doğrulanacak, sonra user token
+  (`CENTRAL_USERNAME`/`CENTRAL_PASSWORD`) ve GPG anahtarı (`SIGNING_KEY`, açık anahtar keyserver.ubuntu.com'a) secret
+  olarak eklenecek ve v0.1.1 Release çalıştırmasının başarısız `maven` işi yeniden çalıştırılacak. npm'in Trusted
+  Publisher ayarı (repo, `release.yml`, npm publish izni) bir sonraki sürüm etiketinden hemen önce yapılmalı: ayar 2 gün
+  içinde CI'dan yayınla doğrulanmazsa geçersiz olur.
 - Sunucunun §4 değişikliklerinin yayına alınması; SDK 0.1.1 onlarla uyumlu, eski sunucuyla da çalışır (`sdk` alanını
   tanımayan sunucu bildirimi eski biçimde gönderir).
 - Bilinen küçük işler: Android'de `Core` ilk oluşurken ayarları ana iş parçacığında okur (ilk açılışta kısa bekleme);
