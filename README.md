@@ -1,7 +1,7 @@
 # Kuş Bildirim SDK'ları
 
-Kuş Bildirim'in istemci SDK'ları. Kuş Bildirim, birebirsoft'un kurumsal müşterileri için işlettiği push bildirim
-hizmetidir. SDK'lar cihazın push adresini Kuş'a kaydeder, bildirim izni ister, bildirime tıklanınca uygulamaya haber
+Kuş Bildirim'in istemci SDK'ları. Kuş Bildirim, bir bildirim
+altyapısıdır. SDK'lar cihazın push adresini Kuş'a kaydeder, bildirim izni ister, bildirime tıklanınca uygulamaya haber
 verir ve görüntülenme/tıklama sayılarını Kuş'a bildirir.
 
 Hedef: OneSignal kullanan bir uygulama Kuş'a geçerken yalnızca bağımlılığı, import satırını ve `initialize`'ı
