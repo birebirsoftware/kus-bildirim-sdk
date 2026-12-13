@@ -1,6 +1,6 @@
 # Kuş Bildirim Android SDK'sı
 
-Kotlin kütüphanesi: `com.birebirsoft.kus:kus-android` (henüz yayımlanmadı). minSdk 23, FCM.
+Kotlin kütüphanesi: `com.birebirsoft.kus:kus-android`, Maven Central'da sürüm `0.1.1`'den itibaren. minSdk 23, FCM.
 
 React Native uygulamaları bu paketi ayrıca kurmaz: `@birebirsoft/kus-react-native` aynı kaynakları içerir.
 

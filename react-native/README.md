@@ -158,7 +158,7 @@ Uygulama kapalıyken gelen bildirimi iOS kendisi gösterir. "Görüntülendi" ol
    class NotificationService: KusNotificationServiceExtension {}
    ```
 
-Eklenti olmadan bildirimler yine gelir ve tıklanır. Yalnızca arka planda görüntülenme sayılmaz ve görsel gösterilmez. iOS eklentiyi yalnızca push `mutable-content` taşıdığında çalıştırır; Kuş bunu bugün yalnızca görselli bildirimde koyar, bu yüzden görselsiz bildirimin arka plandaki görüntülenmesi henüz sayılmaz.
+Eklenti olmadan bildirimler yine gelir ve tıklanır. Yalnızca arka planda görüntülenme sayılmaz ve görsel gösterilmez. iOS eklentiyi yalnızca push `mutable-content` taşıdığında çalıştırır; Kuş bunu her görünür bildirime koyar. Eklenti butonları ve rozet artışını da uygular.
 
 ### AppDelegate
 

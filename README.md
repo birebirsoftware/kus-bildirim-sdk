@@ -5,7 +5,7 @@ altyapısıdır. SDK'lar cihazın push adresini Kuş'a kaydeder, bildirim izni i
 verir ve görüntülenme/tıklama sayılarını Kuş'a bildirir.
 
 Hedef: OneSignal kullanan bir uygulama Kuş'a geçerken yalnızca bağımlılığı, import satırını ve `initialize`'ı
-değiştirsin; geri kalan kod aynı davranışla çalışsın. Envanter ve yol haritası: [docs/PLAN.md](docs/PLAN.md).
+değiştirsin; geri kalan kod aynı davranışla çalışsın. Projeye ekleme rehberi: [docs/KURULUM.md](docs/KURULUM.md). Envanter ve yol haritası: [docs/PLAN.md](docs/PLAN.md).
 
 ## Durum
 
