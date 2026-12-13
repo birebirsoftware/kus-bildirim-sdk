@@ -1,4 +1,4 @@
-// SDK'nın dışa açık türleri. react-native'e bağlı değildir: OneSignal katmanı (onesignal.ts) ve testler de kullanır.
+// SDK'nın dışa açık türleri. react-native'e bağlı değildir: uyumluluk katmanı ve testler de kullanır.
 
 export interface KusConfig {
   /** Paneldeki uygulama id'si. */
@@ -59,14 +59,14 @@ export interface KusSubscriptionState {
 /** Etiket değerleri sunucuda metin olarak tutulur; sayı ve mantıksal değerler metne çevrilir. */
 export type TagValue = string | number | boolean;
 
-/** OneSignal'in log seviyeleri; `setLogLevel` aynı ölçeği kullanır. */
+/** Log seviyeleri; `setLogLevel` aynı ölçeği kullanır. */
 export const LogLevel = { None: 0, Fatal: 1, Error: 2, Warn: 3, Info: 4, Debug: 5, Verbose: 6 } as const;
 export type LogLevel = (typeof LogLevel)[keyof typeof LogLevel];
 
 /** Dinlemeyi bırakır. */
 export type Unsubscribe = () => void;
 
-/** `Kus` nesnesinin yüzü; OneSignal katmanı buna bağlıdır, testler sahtesini verir. */
+/** `Kus` nesnesinin yüzü; uyumluluk katmanı buna bağlıdır, testler sahtesini verir. */
 export interface KusApi {
   initialize(config: KusConfig): void;
   setConsentRequired(required: boolean): void;

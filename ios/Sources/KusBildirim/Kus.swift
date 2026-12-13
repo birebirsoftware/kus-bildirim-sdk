@@ -29,7 +29,7 @@ public enum Kus {
         core.start(config)
     }
 
-    /// OneSignal'deki gibi yalnızca uygulama id'siyle: verilmeyen `publicKey` ve `apiUrl` Info.plist'teki `KusPublicKey`
+    /// Yalnızca uygulama id'siyle: verilmeyen `publicKey` ve `apiUrl` Info.plist'teki `KusPublicKey`
     /// ve `KusApiUrl` anahtarlarından okunur.
     public static func initialize(appId: String, publicKey: String? = nil, apiUrl: String? = nil) {
         let info = { (key: String, given: String?) in
@@ -96,7 +96,7 @@ public enum Kus {
         core.removeTags(keys)
     }
 
-    /// Bu kurulumda SDK ile eklenen etiketler; sunucudaki diğer etiketleri (ör. OneSignal'den aktarılanlar) içermez.
+    /// Cihazın etiketleri: son kayıt yanıtındaki sunucu etiketleri ve henüz gönderilmemiş değişiklikler.
     public static func getTags() -> [String: String] {
         core.tags.get()
     }

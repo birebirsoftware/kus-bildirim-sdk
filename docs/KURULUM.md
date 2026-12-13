@@ -70,9 +70,6 @@ Kus.addClickListener(({ notification, url }) => {
 
 Expo plugin'e `apiUrl` ve `publicKey` verildiyse `Kus.initialize({ appId: "…" })` yeterli.
 
-**OneSignal'den geçen proje:** kod aynı kalır; yalnızca import satırı ve `initialize`'daki id değişir
-(bkz. [React Native README → OneSignal'den geçiş](../react-native/README.md#onesignalden-geçiş)).
-
 ---
 
 ## iOS (native, Swift)

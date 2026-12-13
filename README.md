@@ -4,8 +4,8 @@ Kuş Bildirim'in istemci SDK'ları. Kuş Bildirim, bir bildirim
 altyapısıdır. SDK'lar cihazın push adresini Kuş'a kaydeder, bildirim izni ister, bildirime tıklanınca uygulamaya haber
 verir ve görüntülenme/tıklama sayılarını Kuş'a bildirir.
 
-Hedef: OneSignal kullanan bir uygulama Kuş'a geçerken yalnızca bağımlılığı, import satırını ve `initialize`'ı
-değiştirsin; geri kalan kod aynı davranışla çalışsın. Projeye ekleme rehberi: [docs/KURULUM.md](docs/KURULUM.md). Envanter ve yol haritası: [docs/PLAN.md](docs/PLAN.md).
+Hedef: başka bir push servisinden Kuş'a geçen uygulama yalnızca bağımlılığı, import satırını ve `initialize`'ı
+değiştirsin; geri kalan kod aynı davranışla çalışsın. Projeye ekleme rehberi: [docs/KURULUM.md](docs/KURULUM.md). Yol haritası: [docs/PLAN.md](docs/PLAN.md).
 
 ## Durum
 
@@ -15,7 +15,7 @@ Sürüm 0.1.1. iOS (SPM) `v0.1.0` etiketiyle yayında; npm ve Maven Central yay�
 | --- | --- | --- |
 | `android/` | Android SDK'sı (Kotlin, FCM): [README](android/README.md) | Tamam |
 | `ios/` (+ kökte `Package.swift`) | iOS SDK'sı (Swift, APNs, Notification Service Extension): [README](ios/README.md) | Tamam |
-| `react-native/` | React Native SDK'sı: native SDK'lar üstünde TurboModule köprüsü, OneSignal v5/v4 katmanı, Expo config plugin: [README](react-native/README.md) | Tamam |
+| `react-native/` | React Native SDK'sı: native SDK'lar üstünde TurboModule köprüsü, uyumluluk katmanı, Expo config plugin: [README](react-native/README.md) | Tamam |
 | `protocol/` | Sunucuyla sözleşme | `contract.json` ve testleri |
 | Web, Flutter, Huawei (HMS) | — | Planda ([docs/PLAN.md](docs/PLAN.md)) |
 
@@ -77,6 +77,4 @@ Bağımlılık kuralları sunucu reposuyla aynıdır: sürümler birebir yazıl�
 
 Apache License 2.0: [LICENSE](LICENSE), [NOTICE](NOTICE).
 
-OneSignal'in SDK'larından kod alınmaz; yalnızca belgeleri, davranışı ve uyumluluk için gereken genel API adları
-kullanılır. Gerekçe ve kurallar: [LISANS-KARARI.md](LISANS-KARARI.md). OneSignal, OneSignal, Inc.'in ticari markasıdır;
-Kuş Bildirim OneSignal'le bağlantılı değildir.
+Üçüncü taraf kod kuralları: [LISANS-KARARI.md](LISANS-KARARI.md).

@@ -46,7 +46,7 @@ Tüm çağrılar herhangi bir iş parçacığından yapılabilir; ağ ve disk i�
 
 ## Bildirim görünümü
 
-- **Küçük ikon:** FCM'in `com.google.firebase.messaging.default_notification_icon` meta-data'sı, yoksa `ic_stat_kus_default` (OneSignal'den gelen uygulamada `ic_stat_onesignal_default`) adlı drawable, yoksa uygulama ikonu. Renk: `com.google.firebase.messaging.default_notification_color`.
+- **Küçük ikon:** FCM'in `com.google.firebase.messaging.default_notification_icon` meta-data'sı, yoksa `ic_stat_kus_default` adlı drawable, yoksa uygulama ikonu. Renk: `com.google.firebase.messaging.default_notification_color`.
 - **Kanal:** gönderimde verilen kanal, yoksa FCM'in `default_notification_channel_id` meta-data'sı, yoksa SDK'nın oluşturduğu varsayılan kanal (yüksek önem).
 - **Adresler:** bildirimin `url`'si tıklanınca açılır. `com.birebirsoft.kus.suppressLaunchURLs` meta-data'sı `true` ise açılmaz; adres tıklama olayında yine gelir.
 

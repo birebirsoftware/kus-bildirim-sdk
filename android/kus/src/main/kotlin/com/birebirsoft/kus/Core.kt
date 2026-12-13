@@ -336,7 +336,7 @@ internal class Core(val context: Context) {
             requestRegistration()
             publishSubscriptionState()
         }
-        // OneSignal gibi: izin yoksa izin istenir, kalıcı reddedildiyse Ayarlar açılır
+        // İzin yoksa izin istenir, kalıcı reddedildiyse Ayarlar açılır
         if (!hasPermission()) requestPermission(fallbackToSettings = true, callback = null)
     }
 
@@ -543,7 +543,7 @@ internal class Core(val context: Context) {
         }
     }
 
-    /** OneSignal gibi tıklanan bildirimin adresini açar; `com.birebirsoft.kus.suppressLaunchURLs` meta-data'sı kapatır. */
+    /** Tıklanan bildirimin adresini açar; `com.birebirsoft.kus.suppressLaunchURLs` meta-data'sı kapatır. */
     private fun openUrl(url: String?): Boolean {
         if (url.isNullOrEmpty()) return false
         if (!Payload.isOpenable(url)) {

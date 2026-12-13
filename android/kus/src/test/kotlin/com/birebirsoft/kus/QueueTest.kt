@@ -90,7 +90,7 @@ class QueueTest {
         assertEquals(false, Registration.subscribed(permission = false, choice = true, permissionOffSent = false))
         assertEquals(false, Registration.subscribed(permission = true, choice = false, permissionOffSent = true))
         assertEquals(true, Registration.subscribed(permission = true, choice = null, permissionOffSent = true))
-        // Karar yoksa alan gönderilmez: OneSignal'den kapalı aktarılan cihaz kapalı kalır
+        // Karar yoksa alan gönderilmez: başka sistemden kapalı aktarılan cihaz kapalı kalır
         assertNull(Registration.subscribed(permission = true, choice = null, permissionOffSent = false))
         assertEquals("ab", Registration.truncated("ab\uD83D\uDE00", 3))
         assertEquals("abc", Registration.truncated("abc", 3))

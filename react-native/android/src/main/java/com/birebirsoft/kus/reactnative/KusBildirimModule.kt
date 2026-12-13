@@ -116,7 +116,7 @@ class KusBildirimModule(private val context: ReactApplicationContext) : NativeKu
         Kus.consentGiven = given
     }
 
-    /** OneSignal ölçeği (0 hiçbiri … 6 ayrıntılı) Android günlük seviyesine. */
+    /** Log ölçeği (0 hiçbiri … 6 ayrıntılı) Android günlük seviyesine. */
     override fun setLogLevel(level: Double) {
         Kus.logLevel = when (level.toInt()) {
             0 -> Int.MAX_VALUE

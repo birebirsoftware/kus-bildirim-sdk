@@ -11,7 +11,7 @@ enum Registration {
     }
 
     /// Sunucuya gidecek `subscribed`: izin yoksa false; karar verildiyse karar; izin kalkıp geri geldiyse true. Hiçbiri
-    /// değilse nil (alan gönderilmez): sunucu cihazın son durumunu korur, OneSignal'de kapatılıp aktarılan cihaz kapalı kalır.
+    /// değilse nil (alan gönderilmez): sunucu cihazın son durumunu korur, başka sistemden kapalı aktarılan cihaz kapalı kalır.
     static func subscribed(permission: Bool, choice: Bool?, permissionOffSent: Bool) -> Bool? {
         if !permission { return false }
         if let choice { return choice }

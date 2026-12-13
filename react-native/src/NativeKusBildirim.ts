@@ -50,7 +50,7 @@ export interface Spec extends TurboModule {
   initialize(appId: string, publicKey: string, apiUrl: string): void;
   setConsentRequired(required: boolean): void;
   setConsentGiven(given: boolean): void;
-  /** OneSignal ölçeği: 0 hiçbiri … 6 ayrıntılı. */
+  /** Log ölçeği: 0 hiçbiri … 6 ayrıntılı. */
   setLogLevel(level: number): void;
 
   login(externalId: string, authHash: string | null): void;

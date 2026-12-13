@@ -1,18 +1,16 @@
 import type { KusApi, KusConfig, KusNotification, KusSubscriptionState, LogLevel, TagValue } from "./types";
 
-// react-native-onesignal yerine geçen katman: uygulama kodunda import satırı ve initialize değişir, gerisi aynı kalır.
-// v5 yüzeyi (OneSignal.Notifications, OneSignal.User...) ve v4'ün çağrıları (setAppId, sendTag...) Kus'un üzerine kuruludur.
+// Uyumluluk katmanı: v5 yüzeyi (Notifications, User...) ve v4 çağrıları (setAppId, sendTag...) Kus'un üzerine kuruludur.
 // Kuş'ta karşılığı olmayan çağrılar hata fırlatmaz: bir kez uyarı yazar ve yok sayılır.
-// Adlar ve olay biçimleri OneSignal'in belgelerindeki React Native v5 ve v4 yüzeyiyle aynıdır (LISANS-KARARI.md).
-// react-native'e bağlı değildir: Kus dışarıdan verilir, test/onesignal.test.ts sahte bir Kus ile çalıştırır.
+// react-native'e bağlı değildir: Kus dışarıdan verilir, testler sahte bir Kus ile çalıştırır.
 
 /**
- * OneSignal'de yalnızca App ID verilir. Kuş'ta adres ve public key de gerekir; ikinci argümanla ya da native
+ * Uygulama id'sine ek olarak Kuş'ta adres ve public key de gerekir; ikinci argümanla ya da native
  * yapılandırmayla (AndroidManifest meta-data, Info.plist) verilir. Native yapılandırmayla `initialize(appId)` aynen kalır.
  */
 export type OneSignalOptions = Omit<KusConfig, "appId">;
 
-/** react-native-onesignal'in OSNotification'ı. */
+/** Uyumluluk katmanındaki bildirim biçimi. */
 export interface OSNotification {
   /** Kuş'taki bildirim id'si; Kuş dışından gelen bildirimde boş metin. */
   notificationId: string;
@@ -20,11 +18,11 @@ export interface OSNotification {
   /** Yalnızca iOS. */
   subtitle?: string;
   body: string;
-  /** Gönderirken verilen `data` (OneSignal'de `data`/`additionalData`). */
+  /** Gönderirken verilen `data`. */
   additionalData?: object;
   /** Gönderirken verilen `url`. */
   launchURL?: string;
-  /** Gönderirken verilen görsel (OneSignal `big_picture`). */
+  /** Gönderirken verilen görsel. */
   bigPicture?: string;
   /** Yalnızca Android: `Notifications.removeNotification` için. */
   androidNotificationId?: number;
@@ -35,7 +33,7 @@ export interface OSNotification {
 }
 
 export interface NotificationClickResult {
-  /** Kuş bildirimlerinde buton yoktur; gövdeye tıklanınca OneSignal'deki gibi boş. */
+  /** Butona tıklanınca butonun id'si; gövdeye tıklanınca boş. */
   actionId?: string;
   url?: string;
 }
@@ -73,7 +71,7 @@ export interface NotificationReceivedEvent {
   complete(notification?: OSNotification): void;
 }
 
-/** v4 `getDeviceState` sonucu. `userId` Kuş abonelik id'sidir (OneSignal uyumlu API'de `include_player_ids` ile hedeflenir). */
+/** v4 `getDeviceState` sonucu. `userId` Kuş abonelik id'sidir (gönderimde `include_player_ids` ile hedeflenir). */
 export interface DeviceState {
   userId: string;
   pushToken: string;
@@ -95,7 +93,7 @@ interface NotificationEventMap {
 }
 
 /**
- * v4 handler `complete()` çağırmazsa bildirim bu süre sonunda gösterilir (OneSignal v4 gibi). Native taraf iOS'ta 25,
+ * v4 handler `complete()` çağırmazsa bildirim bu süre sonunda gösterilir (v4 davranışı). Native taraf iOS'ta 25,
  * Android'de 30 sn sonra kararı bekleyen bildirimi atar; süre ondan kısadır.
  */
 export const V4_FOREGROUND_TIMEOUT_MS = 20_000;
@@ -293,7 +291,7 @@ export function createOneSignal(kus: KusApi, options: OneSignalFacadeOptions = {
     v4Foreground = undefined;
     if (typeof handler !== "function") return;
     v4Foreground = kus.addForegroundListener((event) => {
-      // v4: handler complete() çağırana kadar bekler; çağırmazsa OneSignal gibi bildirim gösterilir
+      // v4: handler complete() çağırana kadar bekler; çağırmazsa bildirim gösterilir
       event.preventDefault();
       const notification = toOSNotification(event.notification, event.display);
       let completed = false;
@@ -368,7 +366,7 @@ export function createOneSignal(kus: KusApi, options: OneSignalFacadeOptions = {
 
     User: {
       ...tags,
-      /** Bu kurulumda SDK ile eklenen etiketler; sunucudaki diğer etiketleri (ör. OneSignal'den aktarılanlar) içermez. */
+      /** Cihazın etiketleri: son kayıt yanıtındaki sunucu etiketleri ve henüz gönderilmemiş değişiklikler. */
       getTags: () => kus.getTags(),
       setLanguage: (language: string) => kus.setLanguage(language),
       getExternalId: async (): Promise<string | null> => (externalId = await kus.getExternalId()),
@@ -474,11 +472,11 @@ export function createOneSignal(kus: KusApi, options: OneSignalFacadeOptions = {
 
     // --- v4 (eski uygulamalar için) ---
 
-    /** v4: `OneSignal.setAppId(appId)`; adres ve anahtar native yapılandırmadan ya da ikinci argümandan. */
+    /** v4: `setAppId(appId)`; adres ve anahtar native yapılandırmadan ya da ikinci argümandan. */
     setAppId: initialize,
     setLogLevel: (nsLogLevel: number, _visualLogLevel?: number): void => kus.setLogLevel(nsLogLevel as LogLevel),
     /**
-     * İkinci argüman v4'teki gibi auth kodu veya geri çağırma olabilir. Auth kodu OneSignal Identity Verification'daki
+     * İkinci argüman v4'teki gibi auth kodu veya geri çağırma olabilir. Auth kodu eski Identity Verification'daki
      * `authHash`'tir; Kuş'ta kullanıcı doğrulamasının imzası olarak gider (anahtar panelin kimlik anahtarıdır).
      */
     setExternalUserId(id: string, authCodeOrHandler?: string | Callback<object>, handler?: Callback<object>): void {

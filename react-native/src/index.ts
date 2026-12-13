@@ -162,10 +162,7 @@ export const Kus: KusApi = {
   removeGroupedNotifications: (group) => NativeKus.removeGroupedNotifications(group),
 };
 
-/**
- * react-native-onesignal (v5; v4'ün çağrılarıyla) yerine geçen katman: `import { OneSignal } from "@birebirsoft/kus-react-native"`.
- * README: "OneSignal'den geçiş".
- */
+/** Uyumluluk katmanı. */
 export const OneSignal = createOneSignal(Kus, { warn: (message) => __DEV__ && console.warn(`[Kuş] ${message}`) });
 
 export default Kus;

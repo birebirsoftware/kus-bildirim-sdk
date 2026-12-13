@@ -59,7 +59,7 @@ publishing {
             afterEvaluate { from(components["release"]) }
             pom {
                 name = "Kuş Bildirim Android SDK"
-                description = "Kuş Bildirim push bildirim SDK'sı (OneSignal uyumlu)"
+                description = "Kuş Bildirim push bildirim SDK'sı"
                 url = "https://github.com/birebirsoftware/kus-bildirim-sdk"
                 licenses {
                     license {

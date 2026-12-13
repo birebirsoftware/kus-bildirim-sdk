@@ -33,14 +33,14 @@ internal object Keys {
     const val CONSENT_GIVEN = "consent_given"
     const val TOKEN = "token"
     const val SUBSCRIPTION_ID = "subscription_id"
-    /** login/logout bu kurulumda hiç çağrılmadıysa yok: sunucudaki bağ (ör. OneSignal'den aktarılan) korunur. */
+    /** login/logout bu kurulumda hiç çağrılmadıysa yok: sunucudaki bağ (ör. başka sistemden aktarılan) korunur. */
     const val EXTERNAL_ID_SET = "external_id_set"
     const val EXTERNAL_ID = "external_id"
     const val EXTERNAL_ID_AUTH = "external_id_auth"
     const val LANGUAGE = "language"
     /** optIn/optOut kararı; hiç verilmediyse yok ve sunucu cihazın son durumunu korur. */
     const val SUBSCRIBED_CHOICE = "subscribed_choice"
-    /** Son kayıt yanıtındaki `subscribed`: karar verilmediyse optedIn bunu gösterir (ör. OneSignal'de kapatılmış cihaz). */
+    /** Son kayıt yanıtındaki `subscribed`: karar verilmediyse optedIn bunu gösterir (ör. başka sistemde kapatılıp aktarılmış cihaz). */
     const val SERVER_SUBSCRIBED = "server_subscribed"
     /** İzin kalkınca sunucuya `subscribed: false` gönderildi; izin dönünce `true` gönderilir. */
     const val PERMISSION_OFF_SENT = "permission_off_sent"

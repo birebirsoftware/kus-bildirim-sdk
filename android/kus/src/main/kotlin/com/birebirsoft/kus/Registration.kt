@@ -12,7 +12,7 @@ internal object Registration {
 
     /**
      * Sunucuya gidecek `subscribed`: izin yoksa false; karar verildiyse karar; izin kalkıp geri geldiyse true. Hiçbiri
-     * değilse null (alan gönderilmez): sunucu cihazın son durumunu korur, OneSignal'de kapatılıp aktarılan cihaz kapalı kalır.
+     * değilse null (alan gönderilmez): sunucu cihazın son durumunu korur, başka sistemden kapalı aktarılan cihaz kapalı kalır.
      */
     fun subscribed(permission: Boolean, choice: Boolean?, permissionOffSent: Boolean): Boolean? = when {
         !permission -> false

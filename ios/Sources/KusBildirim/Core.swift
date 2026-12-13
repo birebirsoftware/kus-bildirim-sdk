@@ -318,7 +318,7 @@ final class Core: NSObject {
             requestRegistration()
             publishSubscriptionState()
         }
-        // OneSignal gibi: izin yoksa izin istenir, reddedildiyse Ayarlar açılır
+        // İzin yoksa izin istenir, reddedildiyse Ayarlar açılır
         if !hasPermission { requestPermission(fallbackToSettings: true, completion: nil) }
     }
 
@@ -452,7 +452,7 @@ final class Core: NSObject {
         let event = KusClickEvent(notification: notification, actionId: actionId)
         onMain { [self] in
             if clickListeners.isEmpty { pendingClick = event } else { clickListeners.forEach { $0.call(event) } }
-            // OneSignal gibi tıklanan bildirimin adresi açılır; Info.plist'te KusSuppressLaunchURLs kapatır
+            // Tıklanan bildirimin adresi açılır; Info.plist'te KusSuppressLaunchURLs kapatır
             if !Self.infoBool("KusSuppressLaunchURLs"), let link = notification.url, let url = URL(string: link) {
                 UIApplication.shared.open(url) { opened in if !opened { Logger.warn("Bildirimin adresini açacak uygulama yok (\(url.scheme ?? "-"))") } }
             }

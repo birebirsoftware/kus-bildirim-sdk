@@ -2,8 +2,6 @@
 
 Kuş Bildirim'in React Native SDK'sı. Kuş'un Android ve iOS SDK'larının üzerinde ince bir katmandır. Bildirim iznini ister ve cihazı Kuş'a kaydeder. Bildirimleri gösterir, tıklanınca haber verir ve görüntülenme, tıklanma, kapatılma olaylarını Kuş'a bildirir. Bu işler native tarafta yapıldığı için uygulama kapalıyken de çalışır.
 
-`react-native-onesignal` yerine geçer: aynı `OneSignal` nesnesi dışa açılır (bkz. "OneSignal'den geçiş").
-
 ## Gereksinimler
 
 - React Native 0.80 veya üstü, New Architecture (0.82'den beri tek mimari). Expo SDK 54 ve üstü.
@@ -77,7 +75,7 @@ const stop = Kus.addClickListener(({ notification, url }) => {
 Diğer çağrılar:
 
 ```ts
-Kus.addTags({ seviye: "gold", sehir: "izmir" }); // etiketlere göre hedefleme (OneSignal filtreleri)
+Kus.addTags({ seviye: "gold", sehir: "izmir" }); // etiketlere göre hedefleme
 Kus.removeTag("sehir");
 await Kus.getTags(); // { seviye: "gold" }
 
@@ -120,21 +118,21 @@ const authHash = createHmac("sha256", process.env.KUS_IDENTITY_SECRET).update(us
 Kus.login(user.id, authHash);
 ```
 
-İmza eksik ya da yanlışsa cihaz yine kaydolur ve herkese giden bildirimleri alır, ama kullanıcıya bağlanmaz: `externalIds` ile gönderilen bildirim ona gitmez. Böylece imzayı henüz göndermeyen eski uygulama sürümleri bozulmaz. OneSignal'in eski Identity Verification'ını kullandıysanız hesap aynıdır, yalnızca anahtar değişir. `setExternalUserId(id, authHash)` ve `OneSignal.login(id, authHash)` bu imzayı gönderir.
+İmza eksik ya da yanlışsa cihaz yine kaydolur ve herkese giden bildirimleri alır, ama kullanıcıya bağlanmaz: `externalIds` ile gönderilen bildirim ona gitmez. Böylece imzayı henüz göndermeyen eski uygulama sürümleri bozulmaz.
 
 ### Etiketler
 
 Etiketler cihaz kaydıyla birlikte gider (`tags`). Sunucu gelenleri var olanlarla birleştirir. Bu yüzden SDK yalnızca değişiklikleri gönderir; silme boş metin olarak gider. Sayı ve mantıksal değerler metne çevrilir. Sunucunun sınırlarını aşan anahtar (128 karakter) ve değerler (255 karakter) uyarıyla atlanır.
 
 - Bekleyen değişiklikler cihazda saklanır. İzin verilmeden, `initialize`'dan önce veya çevrimdışıyken eklenenler cihaz kaydolunca gönderilir.
-- `getTags()` cihazın sunucudaki etiketlerini (OneSignal'den aktarılanlar dahil) son kayıt yanıtından döner; henüz gönderilmemiş değişiklikler de üstüne yansır. Müşteri sunucusunun kullanıcıya yazdığı etiketler bu listede yoktur.
+- `getTags()` cihazın sunucudaki etiketlerini (başka sistemden aktarılanlar dahil) son kayıt yanıtından döner; henüz gönderilmemiş değişiklikler de üstüne yansır. Müşteri sunucusunun kullanıcıya yazdığı etiketler bu listede yoktur.
 - Ağ veya sunucu hatasında değişiklik sonraki denemede tekrar gider. Sunucu etiketleri reddederse (400) etiketsiz kayıt bir kez denenir. Böylece hatalı bir etiket cihaz kaydını durdurmaz.
 
 ### Bildirimleri kapatma
 
 `optOut()` cihazı silmez: kayıt `subscribed: false` ile gider, cihaz `unsubscribed` olur ve bildirim almaz. `optIn()` kaydı `subscribed: true` ile gönderir ve cihazı yeniden etkinleştirir. Karar cihazda saklanır. Kullanıcı sistem ayarlarından izni kaldırırsa cihaz `subscribed: false` olarak bildirilir; izin geri gelince yeniden açılır.
 
-Hiç karar verilmemişse kayıt `subscribed` alanını göndermez ve sunucu cihazın son durumunu korur. OneSignal'de bildirimleri kapatmış olup Kuş'a `unsubscribed` aktarılan cihazlar, Kuş SDK'lı sürümde de `optIn()` çağrılana kadar kapalı kalır.
+Hiç karar verilmemişse kayıt `subscribed` alanını göndermez ve sunucu cihazın son durumunu korur. Başka sistemden `unsubscribed` olarak aktarılan cihazlar, Kuş SDK'lı sürümde de `optIn()` çağrılana kadar kapalı kalır.
 
 ### iOS: arka planda görüntülenme ve görsel
 
@@ -162,7 +160,7 @@ Eklenti olmadan bildirimler yine gelir ve tıklanır. Yalnızca arka planda gör
 
 ### AppDelegate
 
-iOS SDK'sı, push token'ını almak için uygulamanın AppDelegate'ine kendiliğinden bağlanır (OneSignal gibi). Bu kapatılırsa (`KusDisableSwizzling`), AppDelegate'te token SDK'ya verilir:
+iOS SDK'sı, push token'ını almak için uygulamanın AppDelegate'ine kendiliğinden bağlanır. Bu kapatılırsa (`KusDisableSwizzling`), AppDelegate'te token SDK'ya verilir:
 
 ```swift
 func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
@@ -189,80 +187,6 @@ Kurallar:
 - Olaylar cihazda saklanır ve cihaz kaydı (abonelik id'si) tamamlanınca toplu gönderilir.
 - Ağ hatasında ve sunucu hatalarında 2 sn'den 5 dk'ya kadar artan aralıklarla 10 kez denenir, sonra atılır. Kuyrukta en fazla 100 olay bekler; dolunca en eskisi atılır.
 - Olay gönderimi hiçbir zaman hata fırlatmaz ve bildirim dinleyicilerini bekletmez.
-
-## OneSignal'den geçiş
-
-`react-native-onesignal` kullanan uygulamada kod aynı kalır: SDK, OneSignal'in v5 yüzeyini ve v4'ün çağrılarını taşıyan bir `OneSignal` nesnesi dışa açar. Değişen iki şey var: import satırı ve `initialize`'a verilen uygulama id'si. Adres ve anahtar native yapılandırmadan (Expo plugin, meta-data, Info.plist) ya da `initialize`'ın ikinci argümanından gelir.
-
-Önce (v5):
-
-```ts
-import { LogLevel, OneSignal } from "react-native-onesignal";
-
-OneSignal.Debug.setLogLevel(LogLevel.Verbose);
-OneSignal.initialize("ONESIGNAL_APP_ID");
-OneSignal.Notifications.requestPermission(true);
-OneSignal.login(user.id);
-OneSignal.User.addTags({ seviye: "gold" });
-
-OneSignal.Notifications.addEventListener("click", (event) => {
-  console.log(event.notification.additionalData);
-});
-OneSignal.Notifications.addEventListener("foregroundWillDisplay", (event) => {
-  event.preventDefault();
-  if (event.getNotification().additionalData?.sessiz !== "1") event.getNotification().display();
-});
-```
-
-Sonra:
-
-```ts
-import { LogLevel, OneSignal } from "@birebirsoft/kus-react-native";
-
-OneSignal.Debug.setLogLevel(LogLevel.Verbose);
-OneSignal.initialize("KUS_APP_ID"); // ya da initialize("KUS_APP_ID", { apiUrl, publicKey })
-// gerisi aynı
-```
-
-Import satırının da değişmemesi istenirse `package.json`'da npm takma adı kullanılabilir: `"react-native-onesignal": "npm:@birebirsoft/kus-react-native@^0.1.0"`.
-
-v4 uygulamasında (`import OneSignal from "react-native-onesignal"`) import `import { OneSignal } from "@birebirsoft/kus-react-native"` olur. `OneSignal.setAppId(appId)` ve gerisi (`setNotificationOpenedHandler`, `sendTags`...) aynı kalır.
-
-Adımlar:
-
-1. `react-native-onesignal` paketini ve (Expo'da) `app.json`'daki `onesignal-expo-plugin`'i kaldırın. İki SDK aynı anda token ve bildirim işleyicisi için yarışır. Ardından "Kurulum" bölümündeki adımlar.
-2. Android'de OneSignal'in kullandığı Firebase projesinin `google-services.json`'ı kalır. Kuş'a da aynı projenin service account'u yüklenir (panelde Uygulama ayarları → "Android anahtarı (Firebase)"). OneSignal'deki cihazlar panelden aktarılır: Aboneler → OneSignal'den aktar.
-3. Uygulama id'si ve public key panelde Uygulama ayarları'ndadır.
-4. OneSignal'in Notification Service Extension'ı varsa `OneSignalExtension` yerine `KusBildirimExtension` pod'u ve `KusNotificationServiceExtension` sınıfı kullanılır.
-
-### Desteklenenler
-
-| Çağrı | Karşılığı |
-| --- | --- |
-| `initialize`, `login`, `logout`, `setConsentRequired`, `setConsentGiven` | Aynı. `login`'in ikinci argümanı kullanıcı doğrulaması imzasıdır |
-| `Debug.setLogLevel` | Native günlük seviyesi. `setAlertLevel` etkisizdir |
-| `Notifications.requestPermission(fallbackToSettings)`, `getPermissionAsync`, `hasPermission`, `canRequestPermission`, `permissionNative`, `registerForProvisionalAuthorization` | Aynı. `fallbackToSettings`: izin önceden reddedildiyse ayarlar ekranı açılır |
-| `Notifications.addEventListener("click" \| "foregroundWillDisplay" \| "permissionChange")` | Aynı. Dinleyici eklenmeden gelen tıklama (bildirimle açılış) ilk dinleyiciye verilir |
-| `Notifications.clearAll`, `removeNotification`, `removeGroupedNotifications` | Aynı (son ikisi yalnızca Android) |
-| `User.addTag(s)`, `removeTag(s)`, `getTags`, `setLanguage`, `getExternalId`, `addEventListener("change")` | Aynı (bkz. "Etiketler") |
-| `User.pushSubscription.getIdAsync`, `getTokenAsync`, `getOptedInAsync`, `optIn`, `optOut`, `addEventListener("change")` ve eskimiş eşzamanlı okumalar | Kuş abonelik id'si, push token'ı, karar |
-| v4: `setAppId`, `setLogLevel`, `setExternalUserId`, `removeExternalUserId`, `sendTag(s)`, `deleteTag(s)`, `getTags`, `setLanguage`, `setNotificationOpenedHandler`, `setNotificationWillShowInForegroundHandler`, `promptForPushNotificationsWithUserResponse`, `getDeviceState`, `disablePush`, `clearOneSignalNotifications`, `removeNotification`, `removeGroupedNotifications`, `setRequiresUserPrivacyConsent`, `provideUserConsent`, `requiresUserPrivacyConsent`, `userProvidedPrivacyConsent`, `addPermissionObserver`, `addSubscriptionObserver`, `clear…` | Aynı |
-
-Karşılığı olmayanlar hata fırlatmaz. `__DEV__`'de bir kez `[Kuş] OneSignal.… desteklenmiyor` uyarısı yazar ve yok sayılır:
-
-- `InAppMessages.*`, `Location.*`, `Session.*` (outcome), `LiveActivities.*`, e-posta ve SMS (`User.addEmail`, `addSms`...), alias'lar (`User.addAlias`...), `User.trackEvent`
-- `User.getOnesignalId`: `null` döner (Kuş'ta kullanıcı id'si yok)
-- v4 `postNotification`: bildirim sunucudan `kus_sk_` anahtarıyla gönderilir
-
-### Davranış farkları
-
-- **`getTags`** sunucudaki etiketleri son kayıt yanıtından döner (OneSignal her çağrıda sunucuya sorardı); ilk kayıttan önce yalnızca bu kurulumda eklenenleri bilir.
-- **Ön plan kararı:** `preventDefault` sonrası `display` Android'de 30, iOS'ta 25 sn içinde çağrılmazsa bildirim atılır (OneSignal'deki gibi). v4 handler'ı `complete()` çağırmazsa bildirim 20 sn sonra gösterilir.
-- **Abonelik id'si** (`getIdAsync`, v4 `getDeviceState().userId`) Kuş'un id'sidir. OneSignal uyumlu API'de `include_subscription_ids` / `include_player_ids` ile hedeflenir.
-- **`notificationId`** Kuş'un bildirim id'sidir; Kuş dışından gelen bildirimde boş metin.
-- **`additionalData`** Android'de metin değerler taşır (FCM verisi metindir); iOS'ta JSON türleriyle gelir.
-- Android'de uygulama kapalıyken sistemin gösterdiği bildirime tıklanınca başlık ve metin iletilmez (FCM vermez).
-- Bildirim butonları (`actionId`) ve platforma özel alanlar (`groupKey`, `badge`...) olay nesnesinde yoktur.
 
 ## Sunucudan gönderme
 

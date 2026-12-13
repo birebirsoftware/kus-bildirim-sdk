@@ -40,14 +40,14 @@ enum Keys {
     static let consentGiven = "consent_given"
     static let token = "token"
     static let subscriptionId = "subscription_id"
-    /// login/logout bu kurulumda hiç çağrılmadıysa yok: sunucudaki bağ (ör. OneSignal'den aktarılan) korunur.
+    /// login/logout bu kurulumda hiç çağrılmadıysa yok: sunucudaki bağ (ör. başka sistemden aktarılan) korunur.
     static let externalIdSet = "external_id_set"
     static let externalId = "external_id"
     static let externalIdAuth = "external_id_auth"
     static let language = "language"
     /// optIn/optOut kararı; hiç verilmediyse yok ve sunucu cihazın son durumunu korur.
     static let subscribedChoice = "subscribed_choice"
-    /// Son kayıt yanıtındaki `subscribed`: karar verilmediyse optedIn bunu gösterir (ör. OneSignal'de kapatılmış cihaz).
+    /// Son kayıt yanıtındaki `subscribed`: karar verilmediyse optedIn bunu gösterir (ör. başka sistemde kapatılıp aktarılmış cihaz).
     static let serverSubscribed = "server_subscribed"
     /// İzin kalkınca sunucuya `subscribed: false` gönderildi; izin dönünce `true` gönderilir.
     static let permissionOffSent = "permission_off_sent"

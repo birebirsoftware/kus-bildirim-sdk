@@ -62,7 +62,7 @@ object Kus {
     }
 
     /**
-     * OneSignal'deki gibi yalnızca uygulama id'siyle: verilmeyen `publicKey` ve `apiUrl` manifest'teki
+     * Yalnızca uygulama id'siyle: verilmeyen `publicKey` ve `apiUrl` manifest'teki
      * `com.birebirsoft.kus.publicKey` ve `com.birebirsoft.kus.apiUrl` meta-data'sından okunur.
      */
     @JvmStatic
@@ -127,7 +127,7 @@ object Kus {
     @JvmStatic
     fun removeTags(keys: Collection<String>) = withCore { it.removeTags(keys) }
 
-    /** Bu kurulumda SDK ile eklenen etiketler; sunucudaki diğer etiketleri (ör. OneSignal'den aktarılanlar) içermez. */
+    /** Cihazın etiketleri: son kayıt yanıtındaki sunucu etiketleri ve henüz gönderilmemiş değişiklikler. */
     @JvmStatic
     fun getTags(): Map<String, String> = core?.tags?.get().orEmpty()
 

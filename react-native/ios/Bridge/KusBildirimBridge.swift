@@ -21,7 +21,7 @@ public final class KusBildirimBridge: NSObject {
         Kus.consentGiven = given
     }
 
-    /// OneSignal ölçeği (0 hiçbiri … 6 ayrıntılı).
+    /// Log ölçeği (0 hiçbiri … 6 ayrıntılı).
     @objc public static func setLogLevel(_ level: Int) {
         Kus.logLevel = [0: .none, 1: .error, 2: .error, 3: .warn, 4: .info, 5: .debug][level] ?? .verbose
     }

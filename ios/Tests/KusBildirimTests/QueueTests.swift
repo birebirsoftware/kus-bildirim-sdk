@@ -109,7 +109,7 @@ final class QueueTests: XCTestCase {
         XCTAssertEqual(Registration.subscribed(permission: false, choice: true, permissionOffSent: false), false)
         XCTAssertEqual(Registration.subscribed(permission: true, choice: false, permissionOffSent: true), false)
         XCTAssertEqual(Registration.subscribed(permission: true, choice: nil, permissionOffSent: true), true)
-        // Karar yoksa alan gönderilmez: OneSignal'den kapalı aktarılan cihaz kapalı kalır
+        // Karar yoksa alan gönderilmez: başka sistemden kapalı aktarılan cihaz kapalı kalır
         XCTAssertNil(Registration.subscribed(permission: true, choice: nil, permissionOffSent: false))
     }
 

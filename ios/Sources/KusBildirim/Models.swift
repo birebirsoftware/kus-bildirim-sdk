@@ -55,7 +55,7 @@ public struct KusClickEvent {
 /// Uygulama açıkken bildirim geldi. Dinleyiciler döndükten sonra bildirim gösterilir; `preventDefault()` gösterimi
 /// durdurur, `display()` sonradan gösterir. Karar `KusForegroundEvent.decisionSeconds` içinde verilmezse bildirim atılır.
 public final class KusForegroundEvent {
-    /// OneSignal'in iOS'taki süresiyle aynı.
+    /// Dinleyicinin karar süresi.
     public static let decisionSeconds: TimeInterval = 25
 
     public let notification: KusNotification

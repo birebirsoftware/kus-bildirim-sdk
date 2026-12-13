@@ -2,7 +2,7 @@
 import ObjectiveC
 import UIKit
 
-/// APNs token'ı uygulamanın AppDelegate'ine kod eklemeden almak için token geri çağırmalarına (OneSignal'deki gibi) kanca
+/// APNs token'ı uygulamanın AppDelegate'ine kod eklemeden almak için token geri çağırmalarına kanca
 /// atar: SDK token'ı alır, sonra uygulamanın kendi kodu (varsa) aynen çalışır. Info.plist'te `KusDisableSwizzling` kapatır;
 /// o zaman uygulama `Kus.didRegisterForRemoteNotifications(deviceToken:)` çağırır.
 @available(iOSApplicationExtension, unavailable)

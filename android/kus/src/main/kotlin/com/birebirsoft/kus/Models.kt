@@ -80,7 +80,7 @@ class KusForegroundEvent internal constructor(
     }
 
     companion object {
-        /** OneSignal'in Android'deki süresiyle aynı. */
+        /** Dinleyicinin karar süresi. */
         const val FOREGROUND_DECISION_MS = 30_000L
         private const val WAITING = 0
         private const val PREVENTED = 1

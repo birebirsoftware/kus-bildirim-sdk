@@ -3,7 +3,7 @@ package com.birebirsoft.kus
 import org.json.JSONObject
 
 /**
- * Cihaz etiketleri (OneSignal addTags/removeTags). Sunucu gelen etiketleri var olanlarla birleştirdiği için yalnızca
+ * Cihaz etiketleri (addTags/removeTags). Sunucu gelen etiketleri var olanlarla birleştirdiği için yalnızca
  * değişiklikler gönderilir; boş metin o anahtarı siler. Bilinen etiketler ve gönderilmemiş değişiklikler kalıcıdır.
  * `get()` son kayıt yanıtındaki sunucu etiketlerini ve henüz gitmemiş değişiklikleri gösterir.
  */

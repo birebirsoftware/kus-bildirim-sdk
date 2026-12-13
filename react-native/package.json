@@ -1,7 +1,7 @@
 {
   "name": "@birebirsoft/kus-react-native",
   "version": "0.1.1",
-  "description": "Kuş Bildirim React Native SDK'sı (OneSignal uyumlu)",
+  "description": "Kuş Bildirim React Native SDK'sı",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
