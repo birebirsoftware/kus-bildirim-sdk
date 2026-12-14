@@ -119,7 +119,7 @@ Widget adresiyle açılan uygulamada tıklama bildirilir. `trackClick` Kuş para
 
 Kendi attributes türünü yazmak istemeyen uygulama hazır `DefaultLiveActivityAttributes` türünü kullanır. Alanlar `data` sözlüğünden okunur (`context.state.data["message"]?.asDict()?["en"]?.asString()`). Uygulamada `Kus.LiveActivities.setupDefault()` çağrılır, uygulama içinden başlatmak için `Kus.LiveActivities.startDefault("siparis-42", attributes: [...], content: [...])` kullanılır. Sunucuda `activityType` `DefaultLiveActivityAttributes`, `eventAttributes` ve `eventUpdates` `{ "data": { ... } }` biçimindedir.
 
-Token'ları kendisi izleyen uygulama `setup` yerine şu çağrıları kullanır: `Kus.LiveActivities.enter(activityId, withToken:)`, `exit(activityId)`, `setPushToStartToken(SiparisAttributes.self, withToken:)`, `removePushToStartToken(SiparisAttributes.self)`. Token, `Data`'nın onaltılık metnidir. Aktivite kimliği boş olamaz, `/` içeremez.
+Token'ları kendisi izleyen uygulama `setup` yerine şu çağrıları kullanır: `Kus.LiveActivities.enter(activityId, withToken:)`, `exit(activityId)`, `setPushToStartToken(SiparisAttributes.self, withToken:)`, `removePushToStartToken(SiparisAttributes.self)`. Token, `Data`'nın onaltılık metnidir. Aktivite kimliği boş olamaz, `/` içeremez. Güncellemeler Kuş API'siyle gönderilecekse kimlik `start` da olamaz.
 
 Live Activity bildirim izni gerektirmez, ama Kuş yalnızca kayıtlı ve aboneliği açık iOS cihaza gönderir. Panelde Live Activity gönderimi, olay (Başlat, Güncelle, Bitir) ve aktivite kimliğiyle Bildirimler listesinde görünür. Cihazda "görüntülendi" sayılmaz. Gönderim, başarısız ve tıklama sayıları tutulur.
 
