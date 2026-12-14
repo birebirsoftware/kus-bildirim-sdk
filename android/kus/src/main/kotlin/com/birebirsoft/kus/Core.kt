@@ -39,6 +39,14 @@ internal class Core(val context: Context) {
     private val worker = Executors.newSingleThreadScheduledExecutor { Thread(it, "kus-worker").apply { isDaemon = true } }
     private val main = Handler(Looper.getMainLooper())
 
+    /** Manifest'teki bildirim kancası (`KusNotificationServiceExtension`); ilk bildirimde bir kez yüklenir. */
+    private val serviceExtension: KusNotificationServiceExtension? by lazy {
+        val name = Display.metaData(context)?.getString(ServiceExtension.META_DATA)
+        ServiceExtension.load(name, context.classLoader).also {
+            if (it == null && !name.isNullOrBlank()) Logger.error("Bildirim kancası yüklenemedi: $name (KusNotificationServiceExtension, parametresiz kurucu)")
+        }
+    }
+
     @Volatile
     var config: KusConfig? = storage.get(Keys.APP_ID)?.let { appId ->
         val publicKey = storage.get(Keys.PUBLIC_KEY)
@@ -466,6 +474,9 @@ internal class Core(val context: Context) {
         // İki biçim: SDK'lı cihaza veri mesajı (görünüm kus_* alanlarında) ya da sistemin de gösterebildiği bildirim bloğu
         val visible = message.notification
         val notification = Payload.parse(message.data, visible?.title, visible?.body, androidId)
+        // Müşterinin kancası (Android Live Update gibi bildirimi kendisi çizen uygulama) gösterimi durdurabilir
+        val received = KusNotificationReceivedEvent({ context }, notification)
+        if (!ServiceExtension.run(serviceExtension, received) { Logger.error("Bildirim kancası hata verdi", it) }) return true
         // Başlık ve metin yoksa sessiz push: gösterilecek bir şey yok
         if (notification.title == null && notification.body == null) return true
         val channelId = visible?.channelId ?: message.data[Protocol.DATA_CHANNEL]
