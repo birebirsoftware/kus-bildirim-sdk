@@ -13,7 +13,9 @@ public enum KusLiveActivityLink {
     public static func url(_ url: URL, state: KusLiveActivityContentStateData?) -> URL {
         guard let nid = state?.nid, !nid.isEmpty,
               var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return url }
-        components.queryItems = (components.queryItems ?? []) + [URLQueryItem(name: queryKey, value: nid)]
+        // percentEncoded: mevcut parametreler çözülüp yeniden kodlanmaz (%2B, + olarak bozulmaz)
+        let value = nid.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? nid
+        components.percentEncodedQueryItems = (components.percentEncodedQueryItems ?? []) + [URLQueryItem(name: queryKey, value: value)]
         return components.url ?? url
     }
 
@@ -24,9 +26,9 @@ public enum KusLiveActivityLink {
     /// Kuş parametresi silinmiş adres.
     public static func stripped(_ url: URL) -> URL {
         guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false),
-              let items = components.queryItems, items.contains(where: { $0.name == queryKey }) else { return url }
+              let items = components.percentEncodedQueryItems, items.contains(where: { $0.name == queryKey }) else { return url }
         let rest = items.filter { $0.name != queryKey }
-        components.queryItems = rest.isEmpty ? nil : rest
+        components.percentEncodedQueryItems = rest.isEmpty ? nil : rest
         return components.url ?? url
     }
 }

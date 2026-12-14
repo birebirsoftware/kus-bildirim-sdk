@@ -34,6 +34,8 @@ final class LiveActivityTokens {
 
     private let storage: KusStorage
     private(set) var pending: [Change]
+    /// Son 404'te yeniden kayıt istendi; bir sonraki 404 yeniden deneme sayılır (sonsuz kayıt döngüsü olmasın).
+    private var reRegistrationRequested = false
 
     init(storage: KusStorage) {
         self.storage = storage
@@ -62,8 +64,10 @@ final class LiveActivityTokens {
             let status = send(change, Self.body(change, subscriptionId: subscriptionId))?.status ?? 0
             switch status {
             case 200...299:
-                break
+                reRegistrationRequested = false
             case 404:
+                if reRegistrationRequested { return .retry }
+                reRegistrationRequested = true
                 return .unknownSubscription
             case 0, 408, 429, 500...:
                 return .retry

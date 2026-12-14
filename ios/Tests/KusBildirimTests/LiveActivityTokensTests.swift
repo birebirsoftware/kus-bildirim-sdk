@@ -68,6 +68,16 @@ final class LiveActivityTokensTests: XCTestCase {
         XCTAssertEqual(tokens.pending.count, 1)
     }
 
+    func testYenidenKayittanSonraGelen404YenidenDenemeSayilir() {
+        tokens.enqueue(.set(kind: "update", activityType: nil, activityId: "a1", token: "t1"))
+        XCTAssertEqual(tokens.flush(subscriptionId: "7", send: reply(404)), .unknownSubscription)
+        // Kayıt yenilendi ama sunucu yine 404 (uç yok, proxy): kayıt döngüsü yerine bekleyip yeniden dener
+        XCTAssertEqual(tokens.flush(subscriptionId: "7", send: reply(404)), .retry)
+        XCTAssertEqual(tokens.flush(subscriptionId: "7", send: reply(204)), .done)
+        tokens.enqueue(.set(kind: "update", activityType: nil, activityId: "a2", token: "t2"))
+        XCTAssertEqual(tokens.flush(subscriptionId: "7", send: reply(404)), .unknownSubscription)
+    }
+
     func testReddedilenDegisiklikAtilir() {
         tokens.enqueue(.set(kind: "update", activityType: nil, activityId: "a1", token: "t1"))
         XCTAssertEqual(tokens.flush(subscriptionId: "7", send: reply(400)), .done)
@@ -90,5 +100,10 @@ final class LiveActivityTokensTests: XCTestCase {
         // Kuş bilgisi yoksa adres aynen kalır
         XCTAssertEqual(KusLiveActivityLink.url(URL(string: "app://a")!, state: nil).absoluteString, "app://a")
         XCTAssertEqual(KusLiveActivityLink.stripped(URL(string: "app://a?kus_nid=n1")!).absoluteString, "app://a")
+        // Kodlanmış değerler olduğu gibi kalır
+        let encoded = URL(string: "app://a?x=%2B1&next=https%3A%2F%2Fx.com%3Fa%3D1")!
+        let linked = KusLiveActivityLink.url(encoded, state: KusLiveActivityContentStateData(nid: "n1"))
+        XCTAssertEqual(linked.absoluteString, "app://a?x=%2B1&next=https%3A%2F%2Fx.com%3Fa%3D1&kus_nid=n1")
+        XCTAssertEqual(KusLiveActivityLink.stripped(linked).absoluteString, encoded.absoluteString)
     }
 }
