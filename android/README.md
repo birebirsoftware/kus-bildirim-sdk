@@ -53,3 +53,34 @@ Tüm çağrılar herhangi bir iş parçacığından yapılabilir; ağ ve disk i�
 - **Gönderimdeki görünüm alanları:** `small_icon`, `large_icon` (drawable adı veya https adresi), `android_accent_color`, `android_led_color`, `android_group`, `android_sound` (res/raw'daki dosya; `nil` sessiz) ve en fazla 3 buton (`buttons`). Butona tıklanınca tıklama olayında `actionId` butonun id'sidir.
 
 SDK 0.1.1'den itibaren cihaz kayıtta `sdk` alanını gönderir; sunucu bu cihazlara bildirimi yalnızca veri mesajı olarak yollar ve bildirimi uygulama kapalıyken de SDK gösterir. Böylece görüntülenme ve kapatılma olayları, görsel, butonlar ve görünüm alanları her durumda çalışır. Gönderimdeki `data` türleri korunarak gelir (metin olmayan değerler JSON metni olarak). Eski sürümle kaydolan cihazda bildirimi uygulama kapalıyken Android kendisi gösterir.
+
+## Bildirim kancası
+
+Uygulama her Kuş bildirimini gösterilmeden önce görmek isterse (OneSignal'deki `INotificationServiceExtension` gibi) bir sınıf yazar. Kanca uygulama açıkken de kapalıyken de çalışır. Kapalı uygulamada çalışması için cihazın SDK 0.1.1 ya da sonrasıyla kaydolmuş olması gerekir, çünkü sunucu bu cihazlara veri mesajı gönderir.
+
+```kotlin
+class BildirimKancasi : KusNotificationServiceExtension {
+    override fun onNotificationReceived(event: KusNotificationReceivedEvent) {
+        val veri = event.notification.data // event.context ile Context alınır
+        // event.preventDefault() çağrılırsa SDK bildirimi göstermez
+    }
+}
+```
+
+```xml
+<application>
+  <meta-data android:name="com.birebirsoft.kus.NotificationServiceExtension" android:value="com.ornek.BildirimKancasi" />
+</application>
+```
+
+Sınıfın parametresiz kurucusu olmalı. Kanca FCM servisinin iş parçacığında çağrılır, uzun iş yapmamalı. Hata fırlatırsa bildirim yine gösterilir.
+
+### Canlı güncellenen bildirim (Live Update)
+
+Android'de Live Activity yoktur. Aynı işi, uygulamanın kendi çizdiği ve her push'ta yerine yenisini koyduğu bir bildirim görür. OneSignal'in Android "Live Update" kalıbı da budur ve Kuş'ta aynen çalışır:
+
+- Sunucu her güncellemede aynı `collapseKey` ile (OneSignal API'sinde `collapse_id`) normal bir push gönderir. Verisinde `live_notification` nesnesi olur: `key`, `event` (`start`, `update`, `end`), `event_attributes`, `event_updates`.
+- Kanca bu alanı görünce `preventDefault()` çağırır ve bildirimi kendisi çizer. `key`'den türetilen sabit bir bildirim id'siyle gösterilen bildirim her güncellemede yerinde değişir, `end` geldiğinde kaldırılır.
+- `data` değerleri metin olarak gelir. `live_notification` nesnesi JSON metnidir, `JSONObject(veri["live_notification"])` ile okunur.
+
+Android 16 QPR1'den itibaren ilerleme çubuklu bildirim `Notification.ProgressStyle` ile çizilebilir ve sistem onu öne çıkarılmış (promoted) bildirim olarak gösterebilir. Bunun için manifest'te `android.permission.POST_PROMOTED_NOTIFICATIONS` izni gerekir. Daha eski sürümlerde aynı bildirim normal bir bildirim olarak çizilir.

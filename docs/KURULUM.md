@@ -133,6 +133,14 @@ Bildirimdeki görsel, butonlar, rozet artışı ve uygulama kapalıyken "görün
 - React Native: [README → iOS: arka planda görüntülenme ve görsel](../react-native/README.md#ios-arka-planda-görüntülenme-ve-görsel)
 - Native iOS: [README → Notification Service Extension](../ios/README.md#notification-service-extension)
 
+## İsteğe bağlı: Live Activity ve canlı güncellenen bildirim
+
+iOS'ta kilit ekranındaki canlı kart (Live Activity) için widget eklentisi ve birkaç satır kod gerekir. Android'de aynı iş, bildirimi uygulamanın kendisi çizerek yapılır.
+
+- Native iOS ve sunucu tarafı: [iOS README → Live Activity](../ios/README.md#live-activity)
+- React Native: [README → iOS: Live Activity](../react-native/README.md#ios-live-activity)
+- Android: [README → Bildirim kancası](../android/README.md#bildirim-kancası)
+
 ## Çalıştığını nasıl anlarız
 
 1. Uygulama açılır, bildirim izni verilir (cihaz bu anda Kuş'a kaydolur).

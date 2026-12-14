@@ -158,6 +158,29 @@ Uygulama kapalıyken gelen bildirimi iOS kendisi gösterir. "Görüntülendi" ol
 
 Eklenti olmadan bildirimler yine gelir ve tıklanır. Yalnızca arka planda görüntülenme sayılmaz ve görsel gösterilmez. iOS eklentiyi yalnızca push `mutable-content` taşıdığında çalıştırır; Kuş bunu her görünür bildirime koyar. Eklenti butonları ve rozet artışını da uygular.
 
+### iOS: Live Activity
+
+SDK aktivitelerin push token'larını Kuş'a kaydeder. Gönderim sunucudan yapılır. Şartlar, widget kurulumu ve sunucu tarafı için [iOS README → Live Activity](../ios/README.md#live-activity).
+
+Widget eklentisi hedefi Kuş türlerini ayrı bir pod'dan alır (`ios/Podfile`):
+
+```ruby
+target 'SiparisWidget' do
+  pod 'KusLiveActivities', :path => '../node_modules/@birebirsoft/kus-react-native'
+end
+```
+
+JS tarafında hazır `DefaultLiveActivityAttributes` türü kullanılır:
+
+```ts
+import { Kus } from "@birebirsoft/kus-react-native";
+
+Kus.liveActivities.setupDefault(); // her açılışta, initialize'dan sonra
+Kus.liveActivities.startDefault("siparis-42", { no: "42" }, { message: { en: "Hazırlanıyor" } });
+```
+
+Token'ları kendisi izleyen uygulama `enter(activityId, token)`, `exit(activityId)`, `setPushToStartToken(activityType, token)` ve `removePushToStartToken(activityType)` çağrılarını kullanır. OneSignal katmanındaki `OneSignal.LiveActivities.*` ile v4'ün `enterLiveActivity` ve `exitLiveActivity` çağrıları da Kuş'a gider, kodun değişmesi gerekmez. Android'de bu çağrıların hepsi etkisizdir. Android'de canlı güncellenen bildirim için native bildirim kancası kullanılır: [Android README → Bildirim kancası](../android/README.md#bildirim-kancası).
+
 ### AppDelegate
 
 iOS SDK'sı, push token'ını almak için uygulamanın AppDelegate'ine kendiliğinden bağlanır. Bu kapatılırsa (`KusDisableSwizzling`), AppDelegate'te token SDK'ya verilir:

@@ -25,7 +25,7 @@ Planlanan paket adları: npm `@birebirsoft/kus-react-native`, Maven `com.birebir
 ## Sunucuyla sözleşme
 
 SDK'lar sunucunun kodunu import etmez. Sunucunun SDK'lardan beklediği her şey (push verisindeki `kus_*` alanları, olay
-türleri, alan sınırları, örnek bir push verisi) tek bir dilden bağımsız dosyada durur: `protocol/contract.json`.
+türleri, alan sınırları, Live Activity token kaydı, örnek bir push verisi) tek bir dilden bağımsız dosyada durur: `protocol/contract.json`.
 
 - Native SDK'lar kendi sabitlerini, push verisi okumalarını ve sunucuya gönderdikleri kayıt ve olay gövdelerini bu
   dosyadaki örneklerle karşılaştıran testler taşır (`android/kus/src/test`, `ios/Tests`).
