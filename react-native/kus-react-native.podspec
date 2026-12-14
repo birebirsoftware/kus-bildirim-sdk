@@ -19,5 +19,7 @@ Pod::Spec.new do |s|
   s.source_files = "ios/Bridge/*.{mm,swift}", "ios/KusBildirim/*.swift", "ios/KusLiveActivities/*.swift"
   s.swift_version = "5.9"
   s.frameworks = "UserNotifications"
+  # Live Activity iOS 16.1 ister; daha eski cihazda uygulama açılabilsin diye zayıf bağlanır
+  s.weak_frameworks = "ActivityKit"
   install_modules_dependencies(s)
 end

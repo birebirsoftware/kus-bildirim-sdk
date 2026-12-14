@@ -36,6 +36,9 @@ final class Core: NSObject {
         }
     )
 
+    private(set) lazy var liveActivityTokens = LiveActivityTokens(storage: storage)
+    private var liveActivityRetryScheduled = false
+
     // Ana iş parçacığı
     private var installed = false
     private var previousDelegate: UNUserNotificationCenterDelegate?
@@ -217,8 +220,9 @@ final class Core: NSObject {
             if sentTags == nil { storage.put(Keys.lastRegistration, Registration.stamp(signature, now: Date().timeIntervalSince1970)) }
             Logger.debug("Cihaz kaydedildi: \(storage.get(Keys.subscriptionId) ?? "-")")
             publishSubscriptionState()
-            // Kayıt bitmeden gelen olaylar (bildirime tıklanarak açılış gibi) şimdi gönderilebilir
+            // Kayıt bitmeden gelen olaylar (bildirime tıklanarak açılış gibi) ve Live Activity token'ları şimdi gönderilebilir
             events.flush()
+            flushLiveActivityTokens()
             // Bir isteğe sığmayan etiketler
             if tags.hasPending { requestRegistration() }
         case 0, 408, 429, 500...:
@@ -233,6 +237,38 @@ final class Core: NSObject {
             // Etiketler bir sonraki kayıtla gider; sorun (anahtar, adres) düzelince kaybolmamış olurlar
             if let sentTags { tags.restore(sentTags) }
             Logger.error("Kayıt reddedildi: HTTP \(status) \(text) (appId, publicKey ve apiUrl'i kontrol edin)")
+        }
+    }
+
+    // MARK: - Live Activity
+
+    func liveActivityChange(_ change: LiveActivityTokens.Change) {
+        queue.async { [self] in
+            liveActivityTokens.enqueue(change)
+            flushLiveActivityTokens()
+        }
+    }
+
+    /// `queue` üzerinde çağrılır. Abonelik id'si yoksa kayıt başarısından sonra yeniden çağrılır.
+    func flushLiveActivityTokens() {
+        guard let config, canSend else { return }
+        let url = KusProtocol.liveActivityTokensUrl(apiUrl: config.apiUrl, appId: config.appId)
+        let outcome = liveActivityTokens.flush(subscriptionId: storage.get(Keys.subscriptionId)) { change, body in
+            Http.send(url, method: change.method, publicKey: config.publicKey, body: body)
+        }
+        switch outcome {
+        case .done, .waiting:
+            break
+        case .unknownSubscription:
+            storage.put(Keys.lastRegistration, nil)
+            requestRegistration()
+        case .retry:
+            guard !liveActivityRetryScheduled else { return }
+            liveActivityRetryScheduled = true
+            queue.asyncAfter(deadline: .now() + 60) { [self] in
+                liveActivityRetryScheduled = false
+                flushLiveActivityTokens()
+            }
         }
     }
 
@@ -412,6 +448,7 @@ final class Core: NSObject {
 
     @objc private func didBecomeActive() {
         install()
+        queue.async { self.flushLiveActivityTokens() }
         let callbacks = settingsCallbacks
         settingsCallbacks.removeAll()
         refreshPermission { status in callbacks.forEach { $0(Self.granted(status)) } }

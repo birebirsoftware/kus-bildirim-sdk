@@ -61,4 +61,6 @@ enum Keys {
     static let lastRegistration = "last_registration"
     /// NSE'nin `kus_badge_inc` ile artırdığı rozet sayısı.
     static let badgeCount = "badge_count"
+    /// Sunucuya gönderilmeyi bekleyen Live Activity token değişiklikleri (`LiveActivityTokens`).
+    static let liveActivityTokens = "live_activity_tokens"
 }

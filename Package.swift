@@ -13,7 +13,7 @@ let package = Package(
     targets: [
         .target(name: "KusLiveActivities", path: "ios/Sources/KusLiveActivities"),
         .target(name: "KusBildirim", dependencies: ["KusLiveActivities"], path: "ios/Sources/KusBildirim"),
-        .testTarget(name: "KusBildirimTests", dependencies: ["KusBildirim"], path: "ios/Tests/KusBildirimTests"),
+        .testTarget(name: "KusBildirimTests", dependencies: ["KusBildirim", "KusLiveActivities"], path: "ios/Tests/KusBildirimTests"),
         .testTarget(name: "KusLiveActivitiesTests", dependencies: ["KusLiveActivities"], path: "ios/Tests/KusLiveActivitiesTests"),
     ]
 )
