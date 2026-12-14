@@ -45,6 +45,12 @@ enum KusProtocol {
         "sdk": 64,
     ]
 
+    /// Live Activity: APNs gövdesindeki Kuş alanı (`attributes.kus`, `content-state.kus`) ve token kaydının sınırları.
+    enum LiveActivity {
+        static let key = "kus"
+        static let limits: [String: Int] = ["activityId": 128, "activityType": 128, "token": 4096]
+    }
+
     /// RFC 3986'nın kodlanmayan karakterleri (yalnızca ASCII).
     private static let unreserved = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
@@ -58,4 +64,6 @@ enum KusProtocol {
     static func subscriptionsUrl(apiUrl: String, appId: String) -> String { appUrl(apiUrl, appId) + "/subscriptions" }
 
     static func eventsUrl(apiUrl: String, appId: String) -> String { appUrl(apiUrl, appId) + "/events" }
+
+    static func liveActivityTokensUrl(apiUrl: String, appId: String) -> String { appUrl(apiUrl, appId) + "/live-activities/tokens" }
 }

@@ -174,5 +174,26 @@
         "type": "clicked"
       }
     ]
+  },
+  "liveActivity": {
+    "key": "kus",
+    "tokenPath": "/live-activities/tokens",
+    "limits": {
+      "activityId": 128,
+      "activityType": 128,
+      "token": 4096
+    },
+    "tokenExample": {
+      "subscriptionId": "7",
+      "kind": "update",
+      "activityId": "siparis-42",
+      "token": "80a1b2c3"
+    },
+    "startTokenExample": {
+      "subscriptionId": "7",
+      "kind": "start",
+      "activityType": "SiparisAttributes",
+      "token": "80d4e5f6"
+    }
   }
 }

@@ -23,6 +23,16 @@ final class KusProtocolTests: XCTestCase {
         XCTAssertTrue(keys.values.allSatisfy { $0.hasPrefix(KusProtocol.DataKey.prefix) })
     }
 
+    func testLiveActivitySozlesmesi() throws {
+        let liveActivity = try XCTUnwrap(try Self.contract()["liveActivity"] as? [String: Any])
+        XCTAssertEqual(liveActivity["key"] as? String, KusProtocol.LiveActivity.key)
+        XCTAssertEqual(liveActivity["limits"] as? [String: Int], KusProtocol.LiveActivity.limits)
+        XCTAssertEqual(
+            KusProtocol.liveActivityTokensUrl(apiUrl: "https://x.com/", appId: "a b"),
+            "https://x.com/v1/apps/a%20b/live-activities/tokens"
+        )
+    }
+
     func testOlayTurleri() throws {
         XCTAssertEqual(try Self.contract()["reportedEventTypes"] as? [String], KusProtocol.reportedEventTypes)
     }

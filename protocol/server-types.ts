@@ -16,5 +16,11 @@ export const androidKeys: NoExtraKeys<typeof android, core.SubscriptionRequest> 
 export const iosKeys: NoExtraKeys<typeof ios, core.SubscriptionRequest> = true;
 export const registrationResponse: core.SubscriptionResponse = contract.registrationResponseExample;
 
+const { tokenExample, startTokenExample } = contract.liveActivity;
+export const liveActivityToken: Loose<core.LiveActivityTokenRequest> = tokenExample;
+export const liveActivityStartToken: Loose<core.LiveActivityTokenRequest> = startTokenExample;
+export const liveActivityTokenKeys: NoExtraKeys<typeof tokenExample, core.LiveActivityTokenRequest> = true;
+export const liveActivityStartTokenKeys: NoExtraKeys<typeof startTokenExample, core.LiveActivityTokenRequest> = true;
+
 export const events: { events: Loose<core.NotificationEvent>[] } = contract.eventsExample;
 export const eventKeys: NoExtraKeys<(typeof contract.eventsExample.events)[number], core.NotificationEvent> = true;

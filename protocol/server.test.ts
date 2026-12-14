@@ -36,6 +36,12 @@ describe.skipIf(!available)("contract.json sunucuyla aynı", async () => {
     expect(contract.limits.eventsPerRequest).toBe(core.LIMITS.events.batch);
   });
 
+  test("Live Activity alanı ve sınırları", () => {
+    expect(contract.liveActivity.key).toBe(core.KUS_LIVE_ACTIVITY_KEY);
+    const { activityId, activityType, token } = core.LIMITS.liveActivity;
+    expect(contract.liveActivity.limits).toEqual({ activityId, activityType, token });
+  });
+
   test("Android push verisi örneği sunucunun ürettiğiyle aynı", () => {
     expect(core.kusData(contract.pushDataExample.message)).toEqual(contract.pushDataExample.androidData);
   });
