@@ -3,7 +3,7 @@
 Ekip için kısa rehber. Ayrıntılar her platformun kendi README'sinde:
 [React Native](../react-native/README.md), [iOS](../ios/README.md), [Android](../android/README.md).
 
-Güncel sürüm: **0.1.1**.
+Güncel sürüm: **0.2.0**.
 
 ## Başlamadan önce
 
@@ -77,7 +77,7 @@ Expo plugin'e `apiUrl` ve `publicKey` verildiyse `Kus.initialize({ appId: "…" 
 iOS 14+. Swift Package Manager:
 
 1. Xcode → **File → Add Package Dependencies…**
-2. Adres: `https://github.com/birebirsoftware/kus-bildirim-sdk`, sürüm kuralı **Up to Next Minor** `0.1.1`,
+2. Adres: `https://github.com/birebirsoftware/kus-bildirim-sdk`, sürüm kuralı **Up to Next Minor** `0.2.0`,
    ürün `KusBildirim`.
 3. Push yetenekleri açılır (yukarıda).
 4. `AppDelegate` → `application(_:didFinishLaunchingWithOptions:)`:
@@ -101,7 +101,7 @@ minSdk 23. Paket Maven Central'da: `com.birebirsoft.kus:kus-android`.
 
 ```kotlin
 dependencies {
-    implementation("com.birebirsoft.kus:kus-android:0.1.1")
+    implementation("com.birebirsoft.kus:kus-android:0.2.0")
 }
 ```
 
@@ -135,7 +135,7 @@ Bildirimdeki görsel, butonlar, rozet artışı ve uygulama kapalıyken "görün
 
 ## İsteğe bağlı: Live Activity ve canlı güncellenen bildirim
 
-iOS'ta kilit ekranındaki canlı kart (Live Activity) için widget eklentisi ve birkaç satır kod gerekir. Android'de aynı iş, bildirimi uygulamanın kendisi çizerek yapılır. İkisi de 0.1.1'den sonraki sürümle gelir.
+iOS'ta kilit ekranındaki canlı kart (Live Activity) için widget eklentisi ve birkaç satır kod gerekir. Android'de aynı iş, bildirimi uygulamanın kendisi çizerek yapılır. İkisi de 0.2.0 ile geldi.
 
 - Native iOS ve sunucu tarafı: [iOS README → Live Activity](../ios/README.md#live-activity)
 - React Native: [README → iOS: Live Activity](../react-native/README.md#ios-live-activity)

@@ -1,6 +1,6 @@
 # Kuş Bildirim iOS SDK'sı
 
-Swift Package Manager: bu repo, ürün `KusBildirim`, güncel sürüm `0.1.1`. iOS 14+.
+Swift Package Manager: bu repo, ürün `KusBildirim`, güncel sürüm `0.2.0`. iOS 14+.
 
 React Native uygulamaları bu paketi ayrıca kurmaz: `@birebirsoft/kus-react-native` aynı kaynakları içerir.
 
@@ -54,7 +54,7 @@ Uygulama kapalıyken "görüntülendi" olayı, bildirimdeki görsel, butonlar (`
 
 ## Live Activity
 
-Live Activity desteği 0.1.1'den sonraki sürümle gelir; 0.1.1 paketlerinde yok.
+Live Activity desteği 0.2.0 ile geldi.
 
 Live Activity, kilit ekranında ve Dynamic Island'da duran canlı karttır (sipariş durumu, maç skoru gibi). SDK aktivitelerin push token'larını Kuş'a kaydeder. Aktiviteyi başlatan, güncelleyen ve bitiren gönderimler sunucudan, Kuş API'siyle ya da OneSignal uyumlu API ile yapılır.
 

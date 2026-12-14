@@ -56,7 +56,7 @@ SDK 0.1.1'den itibaren cihaz kayıtta `sdk` alanını gönderir; sunucu bu cihaz
 
 ## Bildirim kancası
 
-Bildirim kancası 0.1.1'den sonraki sürümle gelir; 0.1.1 paketinde yok.
+Bildirim kancası 0.2.0 ile geldi.
 
 Uygulama her Kuş bildirimini gösterilmeden önce görmek isterse (OneSignal'deki `INotificationServiceExtension` gibi) bir sınıf yazar. Kanca uygulama açıkken de kapalıyken de çalışır. Kapalı uygulamada çalışması için cihazın SDK 0.1.1 ya da sonrasıyla kaydolmuş olması gerekir, çünkü sunucu bu cihazlara veri mesajı gönderir.
 

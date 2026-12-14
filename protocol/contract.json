@@ -142,7 +142,7 @@
         "sehir": ""
       },
       "subscribed": true,
-      "sdk": "kus-android/0.1.1"
+      "sdk": "kus-android/0.2.0"
     },
     "ios": {
       "platform": "ios",
@@ -155,7 +155,7 @@
       "osVersion": "18.2",
       "deviceModel": "iPhone17,1",
       "subscribed": false,
-      "sdk": "kus-ios/0.1.1"
+      "sdk": "kus-ios/0.2.0"
     }
   },
   "registrationResponseExample": {

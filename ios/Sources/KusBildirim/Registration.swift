@@ -3,7 +3,7 @@ import Foundation
 /// Cihaz kaydının gövdesi (`POST /v1/apps/:appId/subscriptions`). Android'deki kayıtla aynı kurallar; UIKit'e bağlı değildir.
 enum Registration {
     /// Kayıtta gönderilen SDK sürümü.
-    static let sdk = "kus-ios/0.1.1"
+    static let sdk = "kus-ios/0.2.0"
 
     /// İzin varsa: kullanıcının kararı, karar yoksa sunucudaki durum, o da yoksa açık.
     static func optedIn(permission: Bool, choice: Bool?, serverSubscribed: Bool?) -> Bool {
