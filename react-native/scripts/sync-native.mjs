@@ -8,6 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const copies = [
   [join(root, "../android/kus/src/main"), join(root, "android/kus-core")],
   [join(root, "../ios/Sources/KusBildirim"), join(root, "ios/KusBildirim")],
+  [join(root, "../ios/Sources/KusLiveActivities"), join(root, "ios/KusLiveActivities")],
 ];
 
 for (const [from, to] of copies) {

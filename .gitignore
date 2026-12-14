@@ -18,5 +18,6 @@ xcuserdata/
 # React Native paketine kopyalanan native kaynaklar (react-native/scripts/sync-native.mjs)
 react-native/android/kus-core/
 react-native/ios/KusBildirim/
+react-native/ios/KusLiveActivities/
 react-native/LICENSE
 react-native/NOTICE

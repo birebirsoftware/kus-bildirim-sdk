@@ -18,6 +18,8 @@
     "android/kus-core",
     "ios/Bridge",
     "ios/KusBildirim",
+    "ios/KusLiveActivities",
+    "KusLiveActivities.podspec",
     "kus-react-native.podspec",
     "KusBildirimExtension.podspec",
     "react-native.config.js",

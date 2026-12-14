@@ -7,9 +7,13 @@ let package = Package(
     platforms: [.iOS(.v14)],
     products: [
         .library(name: "KusBildirim", targets: ["KusBildirim"]),
+        // Widget eklentisi (Live Activity) için: yalnızca türler, eklentide güvenli
+        .library(name: "KusLiveActivities", targets: ["KusLiveActivities"]),
     ],
     targets: [
-        .target(name: "KusBildirim", path: "ios/Sources/KusBildirim"),
+        .target(name: "KusLiveActivities", path: "ios/Sources/KusLiveActivities"),
+        .target(name: "KusBildirim", dependencies: ["KusLiveActivities"], path: "ios/Sources/KusBildirim"),
         .testTarget(name: "KusBildirimTests", dependencies: ["KusBildirim"], path: "ios/Tests/KusBildirimTests"),
+        .testTarget(name: "KusLiveActivitiesTests", dependencies: ["KusLiveActivities"], path: "ios/Tests/KusLiveActivitiesTests"),
     ]
 )
