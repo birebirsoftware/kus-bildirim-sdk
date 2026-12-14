@@ -1,4 +1,4 @@
-import type { KusApi, KusConfig, KusNotification, KusSubscriptionState, LogLevel, TagValue } from "./types";
+import type { KusApi, KusConfig, KusLiveActivitySetupOptions, KusNotification, KusSubscriptionState, LogLevel, TagValue } from "./types";
 
 // Uyumluluk katmanı: v5 yüzeyi (Notifications, User...) ve v4 çağrıları (setAppId, sendTag...) Kus'un üzerine kuruludur.
 // Kuş'ta karşılığı olmayan çağrılar hata fırlatmaz: bir kez uyarı yazar ve yok sayılır.
@@ -461,13 +461,21 @@ export function createOneSignal(kus: KusApi, options: OneSignalFacadeOptions = {
       addOutcomeWithValue: ignored("Session", "outcome takibi yok"),
     },
 
+    // OneSignal'in Live Activity metotları; Android'de Kus tarafı etkisizdir (OneSignal'de de yalnızca iOS)
     LiveActivities: {
-      enter: ignored("LiveActivities", "Live Activity yok"),
-      exit: ignored("LiveActivities", "Live Activity yok"),
-      setPushToStartToken: ignored("LiveActivities", "Live Activity yok"),
-      removePushToStartToken: ignored("LiveActivities", "Live Activity yok"),
-      setupDefault: ignored("LiveActivities", "Live Activity yok"),
-      startDefault: ignored("LiveActivities", "Live Activity yok"),
+      enter: (activityId: string, token: string, handler?: Callback<{ success: boolean }>) => {
+        kus.liveActivities.enter(activityId, token);
+        if (handler) safely("LiveActivities.enter handler", () => handler({ success: true }));
+      },
+      exit: (activityId: string, handler?: Callback<{ success: boolean }>) => {
+        kus.liveActivities.exit(activityId);
+        if (handler) safely("LiveActivities.exit handler", () => handler({ success: true }));
+      },
+      setPushToStartToken: (activityType: string, token: string) => kus.liveActivities.setPushToStartToken(activityType, token),
+      removePushToStartToken: (activityType: string) => kus.liveActivities.removePushToStartToken(activityType),
+      setupDefault: (options?: KusLiveActivitySetupOptions) => kus.liveActivities.setupDefault(options),
+      startDefault: (activityId: string, attributes: Record<string, unknown>, content: Record<string, unknown>) =>
+        kus.liveActivities.startDefault(activityId, attributes, content),
     },
 
     // --- v4 (eski uygulamalar için) ---
@@ -561,8 +569,14 @@ export function createOneSignal(kus: KusApi, options: OneSignalFacadeOptions = {
     setLocationShared: ignored("setLocationShared", "konum toplanmaz"),
     isLocationShared: ignoredAsync("isLocationShared", false, "konum toplanmaz"),
     promptLocation: ignored("promptLocation", "konum toplanmaz"),
-    enterLiveActivity: ignored("enterLiveActivity", "Live Activity yok"),
-    exitLiveActivity: ignored("exitLiveActivity", "Live Activity yok"),
+    enterLiveActivity: (activityId: string, token: string, handler?: Callback<{ success: boolean }>) => {
+      kus.liveActivities.enter(activityId, token);
+      if (handler) safely("enterLiveActivity handler", () => handler({ success: true }));
+    },
+    exitLiveActivity: (activityId: string, handler?: Callback<{ success: boolean }>) => {
+      kus.liveActivities.exit(activityId);
+      if (handler) safely("exitLiveActivity handler", () => handler({ success: true }));
+    },
     setLaunchURLsInApp: ignored("setLaunchURLsInApp", "adresler sistem tarayıcısında açılır"),
     unsubscribeWhenNotificationsAreDisabled: ignored("unsubscribeWhenNotificationsAreDisabled", "izin kalkınca cihaz zaten kapalı bildirilir"),
   };

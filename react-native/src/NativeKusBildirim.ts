@@ -79,6 +79,14 @@ export interface Spec extends TurboModule {
   removeNotification(androidNotificationId: number): void;
   removeGroupedNotifications(group: string): void;
 
+  // Live Activity (yalnızca iOS; Android'de boş)
+  liveActivityEnter(activityId: string, token: string): void;
+  liveActivityExit(activityId: string): void;
+  liveActivitySetPushToStartToken(activityType: string, token: string): void;
+  liveActivityRemovePushToStartToken(activityType: string): void;
+  liveActivitySetupDefault(enablePushToStart: boolean, enablePushToUpdate: boolean): void;
+  liveActivityStartDefault(activityId: string, attributes: CodegenTypes.UnsafeObject, content: CodegenTypes.UnsafeObject): void;
+
   /** Tıklamaları `onClick`'e göndermeye başlar; uygulama tıklamayla açıldıysa o tıklama da gelir. */
   startClickEvents(): void;
   /** true: uygulama açıkken gelen bildirim gösterilmeden `onForegroundWillDisplay`'e gelir ve JS'in kararını bekler. */

@@ -1,5 +1,6 @@
-import type { EventSubscription } from "react-native";
+import { Platform, type EventSubscription } from "react-native";
 import NativeKus, { type NativeNotification } from "./NativeKusBildirim";
+import { createLiveActivities } from "./live-activities";
 import { createOneSignal } from "./onesignal";
 import type { KusApi, KusClickEvent, KusForegroundEvent, KusNotification, TagValue } from "./types";
 
@@ -9,6 +10,8 @@ export type {
   KusClickEvent,
   KusConfig,
   KusForegroundEvent,
+  KusLiveActivitiesApi,
+  KusLiveActivitySetupOptions,
   KusNotification,
   KusSubscriptionState,
   TagValue,
@@ -160,6 +163,7 @@ export const Kus: KusApi = {
   clearAll: () => NativeKus.clearAll(),
   removeNotification: (id) => NativeKus.removeNotification(id),
   removeGroupedNotifications: (group) => NativeKus.removeGroupedNotifications(group),
+  liveActivities: createLiveActivities(Platform.OS, NativeKus),
 };
 
 /** Uyumluluk katmanı. */

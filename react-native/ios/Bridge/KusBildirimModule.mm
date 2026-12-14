@@ -189,6 +189,36 @@ RCT_EXPORT_MODULE(KusBildirim)
   [KusBildirimBridge clearAll];
 }
 
+- (void)liveActivityEnter:(NSString *)activityId token:(NSString *)token
+{
+  [KusBildirimBridge liveActivityEnter:activityId token:token];
+}
+
+- (void)liveActivityExit:(NSString *)activityId
+{
+  [KusBildirimBridge liveActivityExit:activityId];
+}
+
+- (void)liveActivitySetPushToStartToken:(NSString *)activityType token:(NSString *)token
+{
+  [KusBildirimBridge liveActivitySetPushToStartToken:activityType token:token];
+}
+
+- (void)liveActivityRemovePushToStartToken:(NSString *)activityType
+{
+  [KusBildirimBridge liveActivityRemovePushToStartToken:activityType];
+}
+
+- (void)liveActivitySetupDefault:(BOOL)enablePushToStart enablePushToUpdate:(BOOL)enablePushToUpdate
+{
+  [KusBildirimBridge liveActivitySetupDefault:enablePushToStart enablePushToUpdate:enablePushToUpdate];
+}
+
+- (void)liveActivityStartDefault:(NSString *)activityId attributes:(NSDictionary *)attributes content:(NSDictionary *)content
+{
+  [KusBildirimBridge liveActivityStartDefault:activityId attributes:attributes content:content];
+}
+
 /// Yalnızca Android'de var.
 - (void)removeNotification:(double)androidNotificationId
 {

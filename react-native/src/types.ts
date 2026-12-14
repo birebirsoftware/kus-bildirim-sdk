@@ -66,6 +66,28 @@ export type LogLevel = (typeof LogLevel)[keyof typeof LogLevel];
 /** Dinlemeyi bırakır. */
 export type Unsubscribe = () => void;
 
+/** `Kus.liveActivities.setupDefault` seçenekleri; ikisi de varsayılan açık. */
+export interface KusLiveActivitySetupOptions {
+  /** Push-to-start token'ı (iOS 17.2+): sunucu aktiviteyi uzaktan başlatabilir. */
+  enablePushToStart?: boolean;
+  /** Aktivitenin güncelleme token'ı: sunucu aktiviteyi güncelleyip bitirebilir. */
+  enablePushToUpdate?: boolean;
+}
+
+/** iOS Live Activity. Android'de bütün metotlar etkisizdir. */
+export interface KusLiveActivitiesApi {
+  /** Aktivite kimliğini güncelleme token'ıyla Kuş'a bağlar. Kimlik `/` içeremez. */
+  enter(activityId: string, token: string): void;
+  exit(activityId: string): void;
+  /** Push-to-start token'ını widget'taki attributes türünün adıyla kaydeder. */
+  setPushToStartToken(activityType: string, token: string): void;
+  removePushToStartToken(activityType: string): void;
+  /** Hazır `DefaultLiveActivityAttributes` türünün aktivitelerini izler ve token'larını kaydeder. */
+  setupDefault(options?: KusLiveActivitySetupOptions): void;
+  /** Hazır türle uygulama içinden aktivite başlatır (uygulama ön plandayken). */
+  startDefault(activityId: string, attributes: Record<string, unknown>, content: Record<string, unknown>): void;
+}
+
 /** `Kus` nesnesinin yüzü; uyumluluk katmanı buna bağlıdır, testler sahtesini verir. */
 export interface KusApi {
   initialize(config: KusConfig): void;
@@ -104,4 +126,6 @@ export interface KusApi {
   clearAll(): void;
   removeNotification(androidNotificationId: number): void;
   removeGroupedNotifications(group: string): void;
+
+  liveActivities: KusLiveActivitiesApi;
 }

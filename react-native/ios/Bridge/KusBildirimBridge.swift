@@ -55,6 +55,27 @@ public final class KusBildirimBridge: NSObject {
 
     @objc public static func clearAll() { Kus.clearAll() }
 
+    // MARK: - Live Activity
+
+    @objc public static func liveActivityEnter(_ activityId: String, token: String) { Kus.LiveActivities.enter(activityId, withToken: token) }
+    @objc public static func liveActivityExit(_ activityId: String) { Kus.LiveActivities.exit(activityId) }
+    @objc public static func liveActivitySetPushToStartToken(_ activityType: String, token: String) {
+        Kus.LiveActivities.setPushToStartToken(activityType, withToken: token)
+    }
+    @objc public static func liveActivityRemovePushToStartToken(_ activityType: String) {
+        Kus.LiveActivities.removePushToStartToken(activityType)
+    }
+
+    @objc public static func liveActivitySetupDefault(_ enablePushToStart: Bool, enablePushToUpdate: Bool) {
+        guard #available(iOS 16.1, *) else { return Logger.warn("Live Activity iOS 16.1 ister; setupDefault yok sayıldı") }
+        Kus.LiveActivities.setupDefault(options: KusLiveActivitySetupOptions(enablePushToStart: enablePushToStart, enablePushToUpdate: enablePushToUpdate))
+    }
+
+    @objc public static func liveActivityStartDefault(_ activityId: String, attributes: [String: Any], content: [String: Any]) {
+        guard #available(iOS 16.1, *) else { return Logger.warn("Live Activity iOS 16.1 ister; startDefault yok sayıldı") }
+        Kus.LiveActivities.startDefault(activityId, attributes: attributes, content: content)
+    }
+
     @objc public static func addClickListener(_ listener: @escaping ([String: Any]) -> Void) -> KusListenerHandle {
         Kus.addClickListener { event in
             listener(["notification": dictionary(event.notification), "actionId": event.actionId ?? NSNull(), "url": event.url ?? NSNull()])

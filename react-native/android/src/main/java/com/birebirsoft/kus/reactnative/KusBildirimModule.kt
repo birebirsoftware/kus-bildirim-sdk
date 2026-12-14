@@ -174,6 +174,19 @@ class KusBildirimModule(private val context: ReactApplicationContext) : NativeKu
 
     override fun removeGroupedNotifications(group: String) = Kus.removeGroupedNotifications(group)
 
+    // Live Activity yalnızca iOS'ta var; JS tarafı Android'de bunları çağırmaz (src/live-activities.ts)
+    override fun liveActivityEnter(activityId: String, token: String) = Unit
+
+    override fun liveActivityExit(activityId: String) = Unit
+
+    override fun liveActivitySetPushToStartToken(activityType: String, token: String) = Unit
+
+    override fun liveActivityRemovePushToStartToken(activityType: String) = Unit
+
+    override fun liveActivitySetupDefault(enablePushToStart: Boolean, enablePushToUpdate: Boolean) = Unit
+
+    override fun liveActivityStartDefault(activityId: String, attributes: ReadableMap, content: ReadableMap) = Unit
+
     override fun startClickEvents() = Kus.addClickListener(clickListener)
 
     override fun setForegroundHandling(enabled: Boolean) {

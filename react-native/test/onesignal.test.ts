@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { createLiveActivities } from "../src/live-activities";
 import { createOneSignal, V4_FOREGROUND_TIMEOUT_MS } from "../src/onesignal";
 import type { KusApi, KusClickEvent, KusForegroundEvent, KusNotification, KusSubscriptionState } from "../src/types";
 
@@ -45,6 +46,14 @@ function fakeKus() {
     clearAll: () => void calls.push("clearAll"),
     removeNotification: (id) => void calls.push(`remove ${id}`),
     removeGroupedNotifications: (group) => void calls.push(`removeGroup ${group}`),
+    liveActivities: {
+      enter: (id, token) => void calls.push(`la.enter ${id} ${token}`),
+      exit: (id) => void calls.push(`la.exit ${id}`),
+      setPushToStartToken: (type, token) => void calls.push(`la.pushToStart ${type} ${token}`),
+      removePushToStartToken: (type) => void calls.push(`la.removePushToStart ${type}`),
+      setupDefault: (options) => void calls.push(`la.setupDefault ${JSON.stringify(options ?? {})}`),
+      startDefault: (id, attributes, content) => void calls.push(`la.startDefault ${id} ${JSON.stringify(attributes)} ${JSON.stringify(content)}`),
+    },
   };
   return { kus, calls, clicks, foreground, permission, subscription };
 }
@@ -197,5 +206,77 @@ describe("OneSignal katmanı", () => {
 
     expect(warnings).toHaveLength(3);
     expect(warnings[0]).toContain("InAppMessages");
+  });
+});
+
+describe("Live Activity", () => {
+  test("LiveActivities çağrıları Kus'a gider, uyarı yok", () => {
+    const { kus, calls } = fakeKus();
+    const warnings: string[] = [];
+    const OneSignal = createOneSignal(kus, { warn: (message) => warnings.push(message) });
+    OneSignal.LiveActivities.enter("a1", "t1");
+    OneSignal.LiveActivities.exit("a1");
+    OneSignal.LiveActivities.setPushToStartToken("SiparisAttributes", "p1");
+    OneSignal.LiveActivities.removePushToStartToken("SiparisAttributes");
+    OneSignal.LiveActivities.setupDefault({ enablePushToStart: false });
+    OneSignal.LiveActivities.startDefault("a2", { no: "42" }, { message: { en: "Merhaba" } });
+    expect(calls).toEqual([
+      "la.enter a1 t1",
+      "la.exit a1",
+      "la.pushToStart SiparisAttributes p1",
+      "la.removePushToStart SiparisAttributes",
+      'la.setupDefault {"enablePushToStart":false}',
+      'la.startDefault a2 {"no":"42"} {"message":{"en":"Merhaba"}}',
+    ]);
+    expect(warnings).toEqual([]);
+  });
+
+  test("v4 enterLiveActivity / exitLiveActivity handler'ı çağırır", () => {
+    const { kus, calls } = fakeKus();
+    const OneSignal = createOneSignal(kus);
+    const results: unknown[] = [];
+    OneSignal.enterLiveActivity("a1", "t1", (result: unknown) => results.push(result));
+    OneSignal.exitLiveActivity("a1", (result: unknown) => results.push(result));
+    expect(calls).toEqual(["la.enter a1 t1", "la.exit a1"]);
+    expect(results).toEqual([{ success: true }, { success: true }]);
+  });
+});
+
+describe("createLiveActivities", () => {
+  function fakeNative() {
+    const calls: string[] = [];
+    return {
+      calls,
+      native: {
+        liveActivityEnter: (id: string, token: string) => void calls.push(`enter ${id} ${token}`),
+        liveActivityExit: (id: string) => void calls.push(`exit ${id}`),
+        liveActivitySetPushToStartToken: (type: string, token: string) => void calls.push(`pushToStart ${type} ${token}`),
+        liveActivityRemovePushToStartToken: (type: string) => void calls.push(`removePushToStart ${type}`),
+        liveActivitySetupDefault: (start: boolean, update: boolean) => void calls.push(`setupDefault ${start} ${update}`),
+        liveActivityStartDefault: (id: string, attributes: object, content: object) =>
+          void calls.push(`startDefault ${id} ${JSON.stringify(attributes)} ${JSON.stringify(content)}`),
+      },
+    };
+  }
+
+  test("iOS'ta native'e gider; setupDefault varsayılanları açık", () => {
+    const { native, calls } = fakeNative();
+    const live = createLiveActivities("ios", native);
+    live.enter("a1", "t1");
+    live.setupDefault();
+    live.setupDefault({ enablePushToUpdate: false });
+    expect(calls).toEqual(["enter a1 t1", "setupDefault true true", "setupDefault true false"]);
+  });
+
+  test("Android'de Live Activity çağrıları etkisiz", () => {
+    const { native, calls } = fakeNative();
+    const live = createLiveActivities("android", native);
+    live.enter("a1", "t1");
+    live.exit("a1");
+    live.setPushToStartToken("T", "p");
+    live.removePushToStartToken("T");
+    live.setupDefault();
+    live.startDefault("a1", {}, {});
+    expect(calls).toEqual([]);
   });
 });
