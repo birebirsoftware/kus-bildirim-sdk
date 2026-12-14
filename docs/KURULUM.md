@@ -135,7 +135,7 @@ Bildirimdeki görsel, butonlar, rozet artışı ve uygulama kapalıyken "görün
 
 ## İsteğe bağlı: Live Activity ve canlı güncellenen bildirim
 
-iOS'ta kilit ekranındaki canlı kart (Live Activity) için widget eklentisi ve birkaç satır kod gerekir. Android'de aynı iş, bildirimi uygulamanın kendisi çizerek yapılır.
+iOS'ta kilit ekranındaki canlı kart (Live Activity) için widget eklentisi ve birkaç satır kod gerekir. Android'de aynı iş, bildirimi uygulamanın kendisi çizerek yapılır. İkisi de 0.1.1'den sonraki sürümle gelir.
 
 - Native iOS ve sunucu tarafı: [iOS README → Live Activity](../ios/README.md#live-activity)
 - React Native: [README → iOS: Live Activity](../react-native/README.md#ios-live-activity)

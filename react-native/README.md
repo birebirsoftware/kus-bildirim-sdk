@@ -160,7 +160,7 @@ Eklenti olmadan bildirimler yine gelir ve tıklanır. Yalnızca arka planda gör
 
 ### iOS: Live Activity
 
-SDK aktivitelerin push token'larını Kuş'a kaydeder. Gönderim sunucudan yapılır. Şartlar, widget kurulumu ve sunucu tarafı için [iOS README → Live Activity](../ios/README.md#live-activity).
+Live Activity desteği 0.1.1'den sonraki sürümle gelir; 0.1.1 paketlerinde yok. SDK aktivitelerin push token'larını Kuş'a kaydeder. Gönderim sunucudan yapılır. Şartlar, widget kurulumu ve sunucu tarafı için [iOS README → Live Activity](../ios/README.md#live-activity).
 
 Widget eklentisi hedefi Kuş türlerini ayrı bir pod'dan alır (`ios/Podfile`):
 

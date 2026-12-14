@@ -14,7 +14,7 @@ Sürüm 0.1.1. iOS (SPM) `v0.1.0` etiketiyle yayında; npm ve Maven Central yay�
 | Klasör | Ne | Durum |
 | --- | --- | --- |
 | `android/` | Android SDK'sı (Kotlin, FCM): [README](android/README.md) | Tamam |
-| `ios/` (+ kökte `Package.swift`) | iOS SDK'sı (Swift, APNs, Notification Service Extension): [README](ios/README.md) | Tamam |
+| `ios/` (+ kökte `Package.swift`) | iOS SDK'sı (Swift, APNs, Notification Service Extension, Live Activity): [README](ios/README.md) | Tamam |
 | `react-native/` | React Native SDK'sı: native SDK'lar üstünde TurboModule köprüsü, uyumluluk katmanı, Expo config plugin: [README](react-native/README.md) | Tamam |
 | `protocol/` | Sunucuyla sözleşme | `contract.json` ve testleri |
 | Web, Flutter, Huawei (HMS) | — | Planda ([docs/PLAN.md](docs/PLAN.md)) |
