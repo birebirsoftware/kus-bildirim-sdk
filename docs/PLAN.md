@@ -102,7 +102,8 @@ Açık: 5 (CORS, Web SDK ile), 8 (JWT), `/events`'te `actionId`.
 10. **Android'de veri türleri:** FCM `data` değerleri metindir; iOS'ta `data` JSON türleriyle gelir. Aynı
     türler için Android'de `data`'nın JSON hali tek bir alanda (örn. `kus_data`) da gönderilebilir; SDK
     varsa onu okur.
-11. **Faz dışı:** outcome'lar, konum, In-App Messages, Live Activities.
+11. **Faz dışı:** outcome'lar, konum, In-App Messages. Live Activities (iOS) ve Android bildirim kancası
+    (`KusNotificationServiceExtension`) 2026-12-14'te eklendi.
 
 ## 5. Kararlar (2026-12-11)
 
