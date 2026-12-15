@@ -5,7 +5,7 @@ import org.json.JSONObject
 /** Cihaz kaydının kuralları. iOS'taki Registration ile aynı; Android'e bağlı değildir. */
 internal object Registration {
     /** Kayıtta gönderilen SDK sürümü. Sunucu bunu görünce Android'e veri mesajı gönderir; bildirimi SDK gösterir. */
-    const val SDK = "kus-android/0.2.0"
+    const val SDK = "kus-android/0.2.1"
 
     /** İzin varsa: kullanıcının kararı, karar yoksa sunucudaki durum, o da yoksa açık. */
     fun optedIn(permission: Boolean, choice: Boolean?, serverSubscribed: Boolean?) = permission && (choice ?: serverSubscribed ?: true)

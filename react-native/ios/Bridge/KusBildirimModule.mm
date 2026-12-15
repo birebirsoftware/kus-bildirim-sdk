@@ -42,15 +42,25 @@ RCT_EXPORT_MODULE(KusBildirim)
   if (self = [super init]) {
     _handles = [NSMutableArray new];
     _foregroundEvents = [NSMutableDictionary new];
-    __weak KusBildirimModule *weakSelf = self;
-    [_handles addObject:[KusBildirimBridge addPermissionObserver:^(BOOL granted) {
-                [weakSelf emitOnPermissionChange:@{@"granted" : @(granted)}];
-              }]];
-    [_handles addObject:[KusBildirimBridge addSubscriptionObserver:^(NSDictionary<NSString *, id> *change) {
-                [weakSelf emitOnSubscriptionChange:change];
-              }]];
   }
   return self;
+}
+
+/// RN olay köprüsünü modül oluştuktan sonra bağlar. Dinleyiciler ondan önce (ya da köprüsü hiç bağlanmayan bir örnekte)
+/// tetiklenirse emitOn… boş std::function çağırır ve uygulama SIGABRT ile kapanır; o yüzden dinleyiciler burada kurulur.
+- (void)setEventEmitterCallback:(EventEmitterCallbackWrapper *)eventEmitterCallbackWrapper
+{
+  [super setEventEmitterCallback:eventEmitterCallbackWrapper];
+  if (_handles.count > 0) {
+    return;
+  }
+  __weak KusBildirimModule *weakSelf = self;
+  [_handles addObject:[KusBildirimBridge addPermissionObserver:^(BOOL granted) {
+              [weakSelf emitOnPermissionChange:@{@"granted" : @(granted)}];
+            }]];
+  [_handles addObject:[KusBildirimBridge addSubscriptionObserver:^(NSDictionary<NSString *, id> *change) {
+              [weakSelf emitOnSubscriptionChange:change];
+            }]];
 }
 
 - (void)invalidate
