@@ -9,7 +9,7 @@ değiştirsin; geri kalan kod aynı davranışla çalışsın. Projeye ekleme re
 
 ## Durum
 
-Sürüm 0.1.1. iOS (SPM) `v0.1.0` etiketiyle yayında; npm ve Maven Central yayını hesaplar açılınca etiketle yapılır.
+Sürüm 0.3.0. Üç kanalda da yayında: iOS (SPM, `v0.3.0` etiketi), npm (`@birebirsoft/kus-react-native`) ve Maven Central (`com.birebirsoft.kus:kus-android`).
 
 | Klasör | Ne | Durum |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Sürüm 0.1.1. iOS (SPM) `v0.1.0` etiketiyle yayında; npm ve Maven Central yay�
 | `protocol/` | Sunucuyla sözleşme | `contract.json` ve testleri |
 | Web, Flutter, Huawei (HMS) | — | Planda ([docs/PLAN.md](docs/PLAN.md)) |
 
-Planlanan paket adları: npm `@birebirsoft/kus-react-native`, Maven `com.birebirsoft.kus:kus-android`, Swift Package Manager
+Paket adları: npm `@birebirsoft/kus-react-native`, Maven `com.birebirsoft.kus:kus-android`, Swift Package Manager
 `KusBildirim`, pub `kus_bildirim`.
 
 ## Sunucuyla sözleşme

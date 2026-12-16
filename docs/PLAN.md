@@ -1,6 +1,6 @@
 # Kuş Bildirim SDK'ları: plan
 
-Tarih: 2026-12-11. Durum: Android, iOS ve React Native 0.1.0 yazıldı (§6); kararlar §5'te.
+Tarih: 2026-12-11. Durum: Android, iOS ve React Native yayında, son sürüm 0.3.0 (§6); kararlar §5'te.
 
 Hedef: başka bir push servisinden Kuş'a geçen müşteri uygulaması yalnızca bağımlılığı, import satırını ve `initialize`'ı
 değiştirsin; geri kalan kod aynı davranışla çalışsın. Lisans sınırı: [LISANS-KARARI.md](../LISANS-KARARI.md).
@@ -61,8 +61,8 @@ sunucu reposu private olduğu için bu ikisi yalnızca yerelde (kardeş klasör 
 
 | Platform | Kanal | Not |
 | --- | --- | --- |
-| React Native, Web | npm: `@birebirsoft/kus-react-native`, `@birebirsoft/kus-web` | npm'de `birebirsoft` org'u açılmalı (kapsam henüz kontrol edilmedi) |
-| Android | Maven Central: `com.birebirsoft.kus:kus-android` | `birebirsoft.com` alan adı doğrulaması ve GPG imzası gerekir |
+| React Native, Web | npm: `@birebirsoft/kus-react-native`, `@birebirsoft/kus-web` | React Native yayında: 0.3.0 (16 Aralık 2026), CI'dan trusted publishing ile. Web yazılmadı |
+| Android | Maven Central: `com.birebirsoft.kus:kus-android` | Yayında: 0.3.0 (16 Aralık 2026), GPG imzalı |
 | iOS | Swift Package Manager: bu repo, Git etiketiyle; ürün `KusBildirim` | CocoaPods trunk 2 Aralık 2026'da salt-okunur oldu, yeni pod yayımlanamıyor. React Native ve Flutter köprüleri CocoaPods'u yerel podspec ile kullanır (trunk gerekmez): iOS kaynakları npm/pub paketine kopyalanıp köprüyle birlikte derlenir |
 | Flutter | pub.dev: `kus_bildirim` | Doğrulanmış yayıncı (`birebirsoft.com`) |
 
@@ -145,18 +145,11 @@ Yapıldı:
 - Denetim, inceleme ve sadeleştirme: değişmeyen kayıt günde bir kez gider; ağ yokken olay atılmaz; sahte intent'le
   tehlikeli adres (`file:`, `content:`, `intent:`...) açılmaz; Kuş dışı FCM mesajı uygulamaya kalır; kullanıcı durumu
   tek iş parçacığında yazılır; React Native'de arka plandan tıklama (`ReactActivity.onNewIntent`) yakalanır.
+- Paket yayını: SPM, npm ve Maven Central'da 0.3.0 (2026-12-16); etiket gönderilince `release.yml` yayımlar.
+- Sunucunun §4'te yazıldı denen değişiklikleri yayında.
 
 Kalan:
 
-- Paket yayını (2026-12-12): `v0.1.1` etiketi gönderildi. SPM 0.1.1 ve npm `@birebirsoft/kus-react-native` 0.1.1
-  yayında (npm ilk sürümü elle, 2FA ile). Maven Central bekliyor: Central Portal hesabı açıldı, `com.birebirsoft` ad
-  alanı eklendi; Natro DNS'ine TXT kaydı (doğrulama kodu panelde) girilip doğrulanacak, sonra user token
-  (`CENTRAL_USERNAME`/`CENTRAL_PASSWORD`) ve GPG anahtarı (`SIGNING_KEY`, açık anahtar keyserver.ubuntu.com'a) secret
-  olarak eklenecek ve v0.1.1 Release çalıştırmasının başarısız `maven` işi yeniden çalıştırılacak. npm'in Trusted
-  Publisher ayarı (repo, `release.yml`, npm publish izni) bir sonraki sürüm etiketinden hemen önce yapılmalı: ayar 2 gün
-  içinde CI'dan yayınla doğrulanmazsa geçersiz olur.
-- Sunucunun §4 değişikliklerinin yayına alınması; SDK 0.1.1 onlarla uyumlu, eski sunucuyla da çalışır (`sdk` alanını
-  tanımayan sunucu bildirimi eski biçimde gönderir).
 - Bilinen küçük işler: Android'de `Core` ilk oluşurken ayarları ana iş parçacığında okur (ilk açılışta kısa bekleme);
   React Native'de bekleyen tıklama hem native'de hem JS'te tutulur (native'e `stopClickEvents` eklenince JS kopyası
   kalkar).
