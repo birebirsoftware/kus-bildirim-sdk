@@ -2,21 +2,16 @@ package com.birebirsoft.kus
 
 import java.util.concurrent.atomic.AtomicInteger
 
-/**
- * Kuş'a bağlantı bilgileri. `publicKey` (kus_pub_…) uygulamaya gömülebilir: yalnızca cihaz kaydı ve bildirim olayı
- * gönderebilir. Bildirim gönderen kus_sk_ anahtarı sunucuda kalır.
- */
+/** Kuş'a bağlantı bilgileri. Bildirim gönderen kus_sk_ anahtarı sunucuda kalır, uygulamaya konmaz. */
 class KusConfig(
     /** Paneldeki uygulama id'si. */
     val appId: String,
-    val publicKey: String,
     /** Kuş API adresi, örn. https://push.ornek.com */
     val apiUrl: String,
 ) {
     /** Geçersizse nedeni, geçerliyse null. */
     internal fun problem(): String? = when {
         appId.isBlank() -> "appId boş"
-        publicKey.isBlank() -> "publicKey boş"
         !apiUrl.startsWith("https://") && !apiUrl.startsWith("http://") -> "apiUrl http(s):// ile başlamalı: $apiUrl"
         else -> null
     }

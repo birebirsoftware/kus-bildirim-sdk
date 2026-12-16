@@ -1,19 +1,18 @@
 // Expo config plugin: `npx expo prebuild` native projeye Kuş'un ayarlarını yazar. app.json:
-//   "plugins": [["@birebirsoft/kus-react-native", { "mode": "production", "publicKey": "kus_pub_…", "apiUrl": "https://…" }]]
+//   "plugins": [["@birebirsoft/kus-react-native", { "mode": "production", "apiUrl": "https://…" }]]
 // Android'de FCM için Expo'nun kendi `android.googleServicesFile` ayarı kullanılır.
 const { AndroidConfig, withAndroidManifest, withEntitlementsPlist, withInfoPlist } = require("expo/config-plugins");
 
 /**
  * @param {object} props
  * @param {"development" | "production"} [props.mode] APNs ortamı (aps-environment); mağaza ve TestFlight için "production".
- * @param {string} [props.publicKey] kus_pub_ anahtarı; verilirse initialize'da yazmak gerekmez.
- * @param {string} [props.apiUrl] Kuş API adresi.
+ * @param {string} [props.apiUrl] Kuş API adresi; verilirse initialize'da yazmak gerekmez.
  * @param {string} [props.appGroup] Notification Service Extension ile paylaşılan App Group (group.…).
  * @param {boolean} [props.suppressLaunchURLs] Bildirim adresleri SDK tarafından açılmasın.
  * @param {boolean} [props.disableSwizzling] iOS'ta AppDelegate yöntemleri otomatik bağlanmasın.
  */
 function withKus(config, props = {}) {
-  const { mode = "development", publicKey, apiUrl, appGroup, suppressLaunchURLs, disableSwizzling } = props;
+  const { mode = "development", apiUrl, appGroup, suppressLaunchURLs, disableSwizzling } = props;
   if (mode !== "development" && mode !== "production") {
     throw new Error(`@birebirsoft/kus-react-native: mode "development" ya da "production" olmalı, "${mode}" verildi`);
   }
@@ -31,7 +30,6 @@ function withKus(config, props = {}) {
     const modes = c.modResults.UIBackgroundModes ?? [];
     if (!modes.includes("remote-notification")) c.modResults.UIBackgroundModes = [...modes, "remote-notification"];
     const keys = {
-      KusPublicKey: publicKey,
       KusApiUrl: apiUrl,
       KusAppGroup: appGroup,
       KusSuppressLaunchURLs: suppressLaunchURLs,
@@ -44,7 +42,6 @@ function withKus(config, props = {}) {
   config = withAndroidManifest(config, (c) => {
     const application = AndroidConfig.Manifest.getMainApplicationOrThrow(c.modResults);
     const metaData = {
-      "com.birebirsoft.kus.publicKey": publicKey,
       "com.birebirsoft.kus.apiUrl": apiUrl,
       "com.birebirsoft.kus.suppressLaunchURLs": suppressLaunchURLs === undefined ? undefined : String(suppressLaunchURLs),
     };

@@ -3,16 +3,16 @@
 Ekip için kısa rehber. Ayrıntılar her platformun kendi README'sinde:
 [React Native](../react-native/README.md), [iOS](../ios/README.md), [Android](../android/README.md).
 
-Güncel sürüm: **0.2.2**.
+Güncel sürüm: **0.3.0**. 0.2'den geçerken `initialize`, Expo plugin'i, `AndroidManifest.xml` ve `Info.plist`'teki public key
+silinir; SDK artık yalnızca uygulama id'si ve adres ister.
 
 ## Başlamadan önce
 
-Kuş panelinden üç bilgi alınır:
+Kuş panelinden iki bilgi alınır:
 
 | Bilgi | Örnek | Not |
 | --- | --- | --- |
-| Uygulama id'si (`appId`) | `…` | Paneldeki uygulamanın id'si |
-| Genel anahtar (`publicKey`) | `kus_pub_…` | Uygulamaya gömülebilir. `kus_sk_` ile başlayan gizli anahtar **asla** uygulamaya konmaz |
+| Uygulama id'si (`appId`) | `…` | Paneldeki App ID. `kus_sk_` ile başlayan gizli anahtar **asla** uygulamaya konmaz |
 | Kuş adresi (`apiUrl`) | `https://push.ornek.com` | Kuş sunucusunun adresi |
 
 - **Android:** Firebase projesindeki `google-services.json` dosyası gerekir.
@@ -38,7 +38,7 @@ npm install @birebirsoft/kus-react-native
   "expo": {
     "android": { "googleServicesFile": "./google-services.json" },
     "plugins": [
-      ["@birebirsoft/kus-react-native", { "mode": "production", "apiUrl": "https://push.ornek.com", "publicKey": "kus_pub_…" }]
+      ["@birebirsoft/kus-react-native", { "mode": "production", "apiUrl": "https://push.ornek.com" }]
     ]
   }
 }
@@ -57,7 +57,7 @@ mağaza ve TestFlight için `production`.
 ```ts
 import Kus from "@birebirsoft/kus-react-native";
 
-Kus.initialize({ appId: "…", publicKey: "kus_pub_…", apiUrl: "https://push.ornek.com" });
+Kus.initialize({ appId: "…", apiUrl: "https://push.ornek.com" });
 await Kus.requestPermission();          // izin penceresi; verilirse cihaz kaydolur
 
 Kus.login("musteri-123");               // girişte: cihazı kendi kullanıcınıza bağlar
@@ -68,7 +68,7 @@ Kus.addClickListener(({ notification, url }) => {
 });
 ```
 
-Expo plugin'e `apiUrl` ve `publicKey` verildiyse `Kus.initialize({ appId: "…" })` yeterli.
+Expo plugin'e `apiUrl` verildiyse `Kus.initialize({ appId: "…" })` yeterli.
 
 ---
 
@@ -77,7 +77,7 @@ Expo plugin'e `apiUrl` ve `publicKey` verildiyse `Kus.initialize({ appId: "…" 
 iOS 14+. Swift Package Manager:
 
 1. Xcode → **File → Add Package Dependencies…**
-2. Adres: `https://github.com/birebirsoftware/kus-bildirim-sdk`, sürüm kuralı **Up to Next Minor** `0.2.2`,
+2. Adres: `https://github.com/birebirsoftware/kus-bildirim-sdk`, sürüm kuralı **Up to Next Minor** `0.3.0`,
    ürün `KusBildirim`.
 3. Push yetenekleri açılır (yukarıda).
 4. `AppDelegate` → `application(_:didFinishLaunchingWithOptions:)`:
@@ -85,7 +85,7 @@ iOS 14+. Swift Package Manager:
 ```swift
 import KusBildirim
 
-Kus.initialize(KusConfig(appId: "…", publicKey: "kus_pub_…", apiUrl: "https://push.ornek.com"))
+Kus.initialize(KusConfig(appId: "…", apiUrl: "https://push.ornek.com"))
 Kus.requestPermission(fallbackToSettings: true) { granted in }
 Kus.login("musteri-123")
 ```
@@ -101,7 +101,7 @@ minSdk 23. Paket Maven Central'da: `com.birebirsoft.kus:kus-android`.
 
 ```kotlin
 dependencies {
-    implementation("com.birebirsoft.kus:kus-android:0.2.2")
+    implementation("com.birebirsoft.kus:kus-android:0.3.0")
 }
 ```
 
@@ -110,7 +110,7 @@ dependencies {
 3. `Application.onCreate`:
 
 ```kotlin
-Kus.initialize(this, KusConfig(appId = "…", publicKey = "kus_pub_…", apiUrl = "https://push.ornek.com"))
+Kus.initialize(this, KusConfig(appId = "…", apiUrl = "https://push.ornek.com"))
 ```
 
 4. İzin ve kullanıcı (ör. ilk ekranda):

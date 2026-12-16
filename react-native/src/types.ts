@@ -3,11 +3,6 @@
 export interface KusConfig {
   /** Paneldeki uygulama id'si. */
   appId: string;
-  /**
-   * kus_pub_ ile başlayan anahtar; uygulamaya gömülmesi güvenlidir (yalnızca cihaz kaydı ve olay bildirimi yapabilir).
-   * Verilmezse AndroidManifest'teki `com.birebirsoft.kus.publicKey` meta-data'sından ve Info.plist'teki `KusPublicKey`'den okunur.
-   */
-  publicKey?: string;
   /** Kuş API adresi, örn. https://push.ornek.com. Verilmezse `com.birebirsoft.kus.apiUrl` / `KusApiUrl`. */
   apiUrl?: string;
 }

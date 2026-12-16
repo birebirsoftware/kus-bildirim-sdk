@@ -7,7 +7,7 @@ import org.json.JSONObject
 internal class HttpResult(val status: Int, val body: String)
 
 /** Kuş API'sine JSON gönderir. Ağ hatasında IOException fırlatır; HTTP hataları sonuçta döner. */
-internal fun postJson(url: String, publicKey: String, body: JSONObject): HttpResult {
+internal fun postJson(url: String, body: JSONObject): HttpResult {
     val connection = URL(url).openConnection() as HttpURLConnection
     try {
         connection.requestMethod = "POST"
@@ -15,7 +15,6 @@ internal fun postJson(url: String, publicKey: String, body: JSONObject): HttpRes
         connection.connectTimeout = 15_000
         connection.readTimeout = 15_000
         connection.doOutput = true
-        connection.setRequestProperty("authorization", "Bearer $publicKey")
         connection.setRequestProperty("content-type", "application/json")
         connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
         val status = connection.responseCode

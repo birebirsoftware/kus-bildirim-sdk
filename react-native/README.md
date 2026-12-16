@@ -23,7 +23,7 @@ npm install @birebirsoft/kus-react-native
   "expo": {
     "android": { "googleServicesFile": "./google-services.json" },
     "plugins": [
-      ["@birebirsoft/kus-react-native", { "mode": "production", "apiUrl": "https://push.ornek.com", "publicKey": "kus_pub_…" }]
+      ["@birebirsoft/kus-react-native", { "mode": "production", "apiUrl": "https://push.ornek.com" }]
     ]
   }
 }
@@ -34,30 +34,29 @@ Ardından `npx expo prebuild`. Expo Go'da çalışmaz, development build gerekir
 | Seçenek | Anlamı |
 | --- | --- |
 | `mode` | APNs ortamı: geliştirmede `development` (varsayılan), mağaza ve TestFlight için `production` |
-| `apiUrl`, `publicKey` | Verilirse `initialize`'a yalnızca uygulama id'si yazılır |
+| `apiUrl` | Verilirse `initialize`'a yalnızca uygulama id'si yazılır |
 | `appGroup` | Notification Service Extension ile paylaşılan App Group (bkz. "iOS: arka planda görüntülenme ve görsel") |
 | `suppressLaunchURLs` | `true`: bildirim adresleri SDK tarafından açılmaz (bkz. "Adresler") |
 | `disableSwizzling` | `true`: iOS'ta AppDelegate yöntemleri otomatik bağlanmaz (bkz. "AppDelegate") |
 
 ### Expo olmayan (bare) uygulama
 
-- **Android:** Firebase'deki `google-services.json` `android/app/` altına konur ve Google Services Gradle eklentisi eklenir (Firebase belgesindeki adımlar). İsteğe bağlı olarak adres ve anahtar `AndroidManifest.xml`'e yazılır:
+- **Android:** Firebase'deki `google-services.json` `android/app/` altına konur ve Google Services Gradle eklentisi eklenir (Firebase belgesindeki adımlar). İsteğe bağlı olarak adres `AndroidManifest.xml`'e yazılır:
 
   ```xml
   <application>
     <meta-data android:name="com.birebirsoft.kus.apiUrl" android:value="https://push.ornek.com" />
-    <meta-data android:name="com.birebirsoft.kus.publicKey" android:value="kus_pub_…" />
   </application>
   ```
 
-- **iOS:** Xcode'da hedefin **Signing & Capabilities** sekmesinde **Push Notifications** ve **Background Modes → Remote notifications** açılır. Sonra `cd ios && pod install`. İsteğe bağlı olarak `Info.plist`'e `KusApiUrl` ve `KusPublicKey` yazılır.
+- **iOS:** Xcode'da hedefin **Signing & Capabilities** sekmesinde **Push Notifications** ve **Background Modes → Remote notifications** açılır. Sonra `cd ios && pod install`. İsteğe bağlı olarak `Info.plist`'e `KusApiUrl` yazılır.
 
 ## Kullanım
 
 ```ts
 import Kus from "@birebirsoft/kus-react-native";
 
-Kus.initialize({ appId: "…", publicKey: "kus_pub_…", apiUrl: "https://push.ornek.com" });
+Kus.initialize({ appId: "…", apiUrl: "https://push.ornek.com" });
 await Kus.requestPermission(); // izin penceresi; verilirse cihaz kaydolur
 
 Kus.login("musteri-123"); // cihazı kendi kullanıcınıza bağlar
@@ -68,7 +67,7 @@ const stop = Kus.addClickListener(({ notification, url }) => {
 });
 ```
 
-`publicKey` uygulamanın içine gömülebilir: yalnızca cihaz kaydı yapabilir ve bildirim olaylarını bildirebilir. Bildirim gönderen `kus_sk_` anahtarı sunucuda kalır. Native yapılandırmada adres ve anahtar varsa `Kus.initialize({ appId })` yeterlidir.
+Uygulama id'si gizli değildir: onunla yalnızca cihaz kaydı yapılabilir ve bildirim olayları bildirilebilir. Bildirim gönderen `kus_sk_` anahtarı sunucuda kalır. Native yapılandırmada adres varsa `Kus.initialize({ appId })` yeterlidir.
 
 `initialize`'dan önce yapılan çağrılar (etiket, `login`...) bekletilir ve başlatılınca uygulanır. Durum (abonelik id'si, etiketler, kararlar) cihazda saklanır; uygulama yeniden açıldığında kaldığı yerden devam eder. Cihaz kaydı yalnızca bir şey değişince (token, kullanıcı, etiket, dil, izin, uygulama sürümü...) ve en az günde bir kez gider; her açılışta sunucuya istek atılmaz.
 
@@ -103,7 +102,7 @@ Bildirimin `url`'si tıklanınca SDK tarafından açılır: deep link uygulaman�
 
 ### Kullanıcı doğrulaması
 
-`publicKey` uygulamanın içinde durduğu için herkes okuyabilir. Doğrulama kapalıyken biri kendi telefonunu başka bir müşterinizin kimliğiyle (`login("musteri-123")`) kaydedip ona giden bildirimleri alabilir. Kullanıcı numaralarınız tahmin edilebiliyorsa (sıralı veritabanı id'si gibi) doğrulamayı açın.
+Uygulama id'si uygulamanın içinde durduğu için herkes okuyabilir. Doğrulama kapalıyken biri kendi telefonunu başka bir müşterinizin kimliğiyle (`login("musteri-123")`) kaydedip ona giden bildirimleri alabilir. Kullanıcı numaralarınız tahmin edilebiliyorsa (sıralı veritabanı id'si gibi) doğrulamayı açın.
 
 Panelde **Uygulama ayarları → Kullanıcı doğrulaması → Aç** bir kimlik anahtarı (`kus_id_…`) üretir. Anahtar sunucunuzda kalır. Kullanıcı giriş yapınca sunucunuz imzayı hesaplar ve uygulamaya döner:
 

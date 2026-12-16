@@ -5,7 +5,7 @@ import UIKit
 ///
 /// ```swift
 /// // AppDelegate.application(_:didFinishLaunchingWithOptions:)
-/// Kus.initialize(KusConfig(appId: "…", publicKey: "kus_pub_…", apiUrl: "https://push.ornek.com"))
+/// Kus.initialize(KusConfig(appId: "…", apiUrl: "https://push.ornek.com"))
 /// Kus.requestPermission(fallbackToSettings: true) { granted in }
 /// Kus.login("musteri-123")
 /// Kus.addClickListener { event in }
@@ -29,13 +29,12 @@ public enum Kus {
         core.start(config)
     }
 
-    /// Yalnızca uygulama id'siyle: verilmeyen `publicKey` ve `apiUrl` Info.plist'teki `KusPublicKey`
-    /// ve `KusApiUrl` anahtarlarından okunur.
-    public static func initialize(appId: String, publicKey: String? = nil, apiUrl: String? = nil) {
+    /// Yalnızca uygulama id'siyle: verilmeyen `apiUrl` Info.plist'teki `KusApiUrl`'den okunur.
+    public static func initialize(appId: String, apiUrl: String? = nil) {
         let info = { (key: String, given: String?) in
             given.flatMap { $0.isEmpty ? nil : $0 } ?? Bundle.main.object(forInfoDictionaryKey: key) as? String ?? ""
         }
-        initialize(KusConfig(appId: appId, publicKey: info("KusPublicKey", publicKey), apiUrl: info("KusApiUrl", apiUrl)))
+        initialize(KusConfig(appId: appId, apiUrl: info("KusApiUrl", apiUrl)))
     }
 
     /// Bildirim merkezi delegesini ve token kancasını `initialize`'dan önce kurar (React Native köprüsü açılışta çağırır).

@@ -9,8 +9,8 @@ public final class KusBildirimBridge: NSObject {
         Kus.setupEarly()
     }
 
-    @objc public static func initialize(appId: String, publicKey: String, apiUrl: String) {
-        Kus.initialize(appId: appId, publicKey: publicKey, apiUrl: apiUrl)
+    @objc public static func initialize(appId: String, apiUrl: String) {
+        Kus.initialize(appId: appId, apiUrl: apiUrl)
     }
 
     @objc public static func setConsentRequired(_ required: Bool) {

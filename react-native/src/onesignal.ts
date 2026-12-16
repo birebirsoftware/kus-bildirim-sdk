@@ -5,7 +5,7 @@ import type { KusApi, KusConfig, KusLiveActivitySetupOptions, KusNotification, K
 // react-native'e bağlı değildir: Kus dışarıdan verilir, testler sahte bir Kus ile çalıştırır.
 
 /**
- * Uygulama id'sine ek olarak Kuş'ta adres ve public key de gerekir; ikinci argümanla ya da native
+ * Uygulama id'sine ek olarak Kuş'ta adres de gerekir; ikinci argümanla ya da native
  * yapılandırmayla (AndroidManifest meta-data, Info.plist) verilir. Native yapılandırmayla `initialize(appId)` aynen kalır.
  */
 export type OneSignalOptions = Omit<KusConfig, "appId">;

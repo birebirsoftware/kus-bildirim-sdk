@@ -11,14 +11,13 @@ React Native uygulamaları bu paketi ayrıca kurmaz: `@birebirsoft/kus-react-nat
 3. `Application.onCreate`:
 
    ```kotlin
-   Kus.initialize(this, KusConfig(appId = "…", publicKey = "kus_pub_…", apiUrl = "https://push.ornek.com"))
+   Kus.initialize(this, KusConfig(appId = "…", apiUrl = "https://push.ornek.com"))
    ```
 
-   Adres ve anahtar manifest'te durabilir; o zaman `Kus.initialize(this, "APP_ID")` yeterlidir:
+   Adres manifest'te durabilir; o zaman `Kus.initialize(this, "APP_ID")` yeterlidir:
 
    ```xml
    <meta-data android:name="com.birebirsoft.kus.apiUrl" android:value="https://push.ornek.com" />
-   <meta-data android:name="com.birebirsoft.kus.publicKey" android:value="kus_pub_…" />
    ```
 
 SDK kendi `FirebaseMessagingService`'ini, bildirim tıklama etkinliğini ve izin etkinliğini manifest'e ekler. Uygulamanın kendi `FirebaseMessagingService`'i varsa (başka bir push sağlayıcısı için) Kuş'unki devre dışı kalır. O zaman mesaj ve token Kuş'a iletilir:

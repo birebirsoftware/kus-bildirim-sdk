@@ -1,24 +1,20 @@
 import Foundation
 
-/// Kuş'a bağlantı bilgileri. `publicKey` (kus_pub_…) uygulamaya gömülebilir: yalnızca cihaz kaydı ve bildirim olayı
-/// gönderebilir. Bildirim gönderen kus_sk_ anahtarı sunucuda kalır.
+/// Kuş'a bağlantı bilgileri. Bildirim gönderen kus_sk_ anahtarı sunucuda kalır, uygulamaya konmaz.
 public struct KusConfig: Equatable {
     /// Paneldeki uygulama id'si.
     public let appId: String
-    public let publicKey: String
     /// Kuş API adresi, örn. https://push.ornek.com
     public let apiUrl: String
 
-    public init(appId: String, publicKey: String, apiUrl: String) {
+    public init(appId: String, apiUrl: String) {
         self.appId = appId
-        self.publicKey = publicKey
         self.apiUrl = apiUrl
     }
 
     /// Geçersizse nedeni, geçerliyse nil.
     var problem: String? {
         if appId.isEmpty { return "appId boş" }
-        if publicKey.isEmpty { return "publicKey boş" }
         if !apiUrl.hasPrefix("https://") && !apiUrl.hasPrefix("http://") { return "apiUrl http(s):// ile başlamalı: \(apiUrl)" }
         return nil
     }

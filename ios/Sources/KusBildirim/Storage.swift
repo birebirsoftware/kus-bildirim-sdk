@@ -34,7 +34,6 @@ final class DefaultsStorage: KusStorage {
 /// Anahtarlar Android'dekilerle aynı adları taşır; biri yeniden adlandırılırsa eski kurulumların durumu kaybolur.
 enum Keys {
     static let appId = "app_id"
-    static let publicKey = "public_key"
     static let apiUrl = "api_url"
     static let consentRequired = "consent_required"
     static let consentGiven = "consent_given"

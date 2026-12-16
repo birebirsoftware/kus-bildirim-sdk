@@ -83,7 +83,6 @@ class RegistrationFlowTest {
         FakeContext(),
         MemoryStorage().apply {
             put(Keys.APP_ID, "app")
-            put(Keys.PUBLIC_KEY, "pk")
             put(Keys.API_URL, server.url)
             put(Keys.TOKEN, "t")
         },

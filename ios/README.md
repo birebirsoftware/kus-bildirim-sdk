@@ -1,6 +1,6 @@
 # Kuş Bildirim iOS SDK'sı
 
-Swift Package Manager: bu repo, ürün `KusBildirim`, güncel sürüm `0.2.2`. iOS 14+.
+Swift Package Manager: bu repo, ürün `KusBildirim`, güncel sürüm `0.3.0`. iOS 14+.
 
 React Native uygulamaları bu paketi ayrıca kurmaz: `@birebirsoft/kus-react-native` aynı kaynakları içerir.
 
@@ -13,10 +13,10 @@ React Native uygulamaları bu paketi ayrıca kurmaz: `@birebirsoft/kus-react-nat
    ```swift
    import KusBildirim
 
-   Kus.initialize(KusConfig(appId: "…", publicKey: "kus_pub_…", apiUrl: "https://push.ornek.com"))
+   Kus.initialize(KusConfig(appId: "…", apiUrl: "https://push.ornek.com"))
    ```
 
-   Adres ve anahtar `Info.plist`'te (`KusApiUrl`, `KusPublicKey`) durabilir; o zaman `Kus.initialize(appId: "…")` yeterlidir.
+   Adres `Info.plist`'te (`KusApiUrl`) durabilir; o zaman `Kus.initialize(appId: "…")` yeterlidir.
 
 SDK, push token'ı için AppDelegate'e kendiliğinden bağlanır ve bildirim merkezinin delegesi olur. Önceki delege korunur, Kuş dışı bildirimler ona iletilir. Otomatik bağlama `Info.plist`'te `KusDisableSwizzling` = `YES` ile kapatılır; o zaman token elle verilir:
 

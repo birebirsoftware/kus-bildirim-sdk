@@ -34,7 +34,7 @@ private final class FakeServer: URLProtocol {
 final class RegistrationFlowTests: XCTestCase {
     private static let core: Core = {
         let storage = DefaultsStorage()
-        for (key, value) in [Keys.appId: "app", Keys.publicKey: "pk", Keys.apiUrl: "https://kayit.invalid", Keys.token: "t", Keys.permission: "true"] {
+        for (key, value) in [Keys.appId: "app", Keys.apiUrl: "https://kayit.invalid", Keys.token: "t", Keys.permission: "true"] {
             storage.put(key, value)
         }
         URLProtocol.registerClass(FakeServer.self)

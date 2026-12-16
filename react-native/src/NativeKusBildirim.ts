@@ -46,8 +46,8 @@ export type NativePermissionChange = {
 };
 
 export interface Spec extends TurboModule {
-  /** `publicKey` ve `apiUrl` boşsa native yapılandırmadan (AndroidManifest meta-data, Info.plist) okunur. */
-  initialize(appId: string, publicKey: string, apiUrl: string): void;
+  /** `apiUrl` boşsa native yapılandırmadan (AndroidManifest meta-data, Info.plist) okunur. */
+  initialize(appId: string, apiUrl: string): void;
   setConsentRequired(required: boolean): void;
   setConsentGiven(given: boolean): void;
   /** Log ölçeği: 0 hiçbiri … 6 ayrıntılı. */

@@ -103,8 +103,8 @@ class KusBildirimModule(private val context: ReactApplicationContext) : NativeKu
         super.invalidate()
     }
 
-    override fun initialize(appId: String, publicKey: String, apiUrl: String) {
-        Kus.initialize(context, appId, publicKey, apiUrl)
+    override fun initialize(appId: String, apiUrl: String) {
+        Kus.initialize(context, appId, apiUrl)
         attachActivity()
     }
 

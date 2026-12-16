@@ -78,9 +78,9 @@ RCT_EXPORT_MODULE(KusBildirim)
   return std::make_shared<facebook::react::NativeKusBildirimSpecJSI>(params);
 }
 
-- (void)initialize:(NSString *)appId publicKey:(NSString *)publicKey apiUrl:(NSString *)apiUrl
+- (void)initialize:(NSString *)appId apiUrl:(NSString *)apiUrl
 {
-  [KusBildirimBridge initializeWithAppId:appId publicKey:publicKey apiUrl:apiUrl];
+  [KusBildirimBridge initializeWithAppId:appId apiUrl:apiUrl];
 }
 
 - (void)setConsentRequired:(BOOL)required

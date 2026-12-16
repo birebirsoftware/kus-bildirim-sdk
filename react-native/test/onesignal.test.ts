@@ -89,14 +89,14 @@ describe("OneSignal katmanı", () => {
     OneSignal.User.addEventListener("change", (state) => changes.push(state));
 
     OneSignal.initialize("app");
-    OneSignal.initialize("app", { apiUrl: "https://k", publicKey: "kus_pub_x" });
+    OneSignal.initialize("app", { apiUrl: "https://k" });
     OneSignal.login("u1");
     OneSignal.setExternalUserId("u2", "imza");
     OneSignal.logout();
 
     expect(calls).toEqual([
       'initialize {"appId":"app"}',
-      'initialize {"appId":"app","apiUrl":"https://k","publicKey":"kus_pub_x"}',
+      'initialize {"appId":"app","apiUrl":"https://k"}',
       "login u1 undefined",
       "login u2 imza",
       "logout",

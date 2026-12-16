@@ -23,7 +23,7 @@ final class Core: NSObject {
         storage: storage,
         post: { [unowned self] body in
             guard let config else { return nil }
-            return Http.post(KusProtocol.eventsUrl(apiUrl: config.apiUrl, appId: config.appId), publicKey: config.publicKey, body: body)?.status
+            return Http.post(KusProtocol.eventsUrl(apiUrl: config.apiUrl, appId: config.appId), body: body)?.status
         },
         subscriptionId: { [unowned self] in storage.get(Keys.subscriptionId) },
         canSend: { [unowned self] in canSend },
@@ -69,8 +69,8 @@ final class Core: NSObject {
     private override init() {
         super.init()
         if let raw = storage.getBool(Keys.permission) { _authorization = raw ? .authorized : .denied }
-        if let appId = storage.get(Keys.appId), let key = storage.get(Keys.publicKey), let url = storage.get(Keys.apiUrl) {
-            _config = KusConfig(appId: appId, publicKey: key, apiUrl: url)
+        if let appId = storage.get(Keys.appId), let url = storage.get(Keys.apiUrl) {
+            _config = KusConfig(appId: appId, apiUrl: url)
         }
         // lazy değerler ilk erişimde kurulur; ana iş parçacığı ve kuyruk aynı anda ilk kez erişip iki kopya yaratmasın
         _ = tags
@@ -126,7 +126,6 @@ final class Core: NSObject {
         _config = config
         lock.unlock()
         storage.put(Keys.appId, config.appId)
-        storage.put(Keys.publicKey, config.publicKey)
         storage.put(Keys.apiUrl, config.apiUrl)
         install()
         refreshPermission()
@@ -207,7 +206,7 @@ final class Core: NSObject {
         if sentTags == nil, Registration.isRecent(signature, stamp: storage.get(Keys.lastRegistration), now: Date().timeIntervalSince1970) { return }
         // Yanıtı kaybolan veya etiketli istek de sunucuyu değiştirir: eski iz kalsaydı önceki duruma dönüş (login → logout) gönderilmezdi
         storage.put(Keys.lastRegistration, nil)
-        let result = Http.post(KusProtocol.subscriptionsUrl(apiUrl: config.apiUrl, appId: config.appId), publicKey: config.publicKey, body: body)
+        let result = Http.post(KusProtocol.subscriptionsUrl(apiUrl: config.apiUrl, appId: config.appId), body: body)
         let status = result?.status ?? 0
         let text = result.flatMap { String(data: $0.body, encoding: .utf8) } ?? ""
         switch status {
@@ -238,7 +237,7 @@ final class Core: NSObject {
         default:
             // Etiketler bir sonraki kayıtla gider; sorun (anahtar, adres) düzelince kaybolmamış olurlar
             if let sentTags { tags.restore(sentTags) }
-            Logger.error("Kayıt reddedildi: HTTP \(status) \(text) (appId, publicKey ve apiUrl'i kontrol edin)")
+            Logger.error("Kayıt reddedildi: HTTP \(status) \(text) (appId ve apiUrl'i kontrol edin)")
         }
     }
 
@@ -256,7 +255,7 @@ final class Core: NSObject {
         guard let config, canSend else { return }
         let url = KusProtocol.liveActivityTokensUrl(apiUrl: config.apiUrl, appId: config.appId)
         let outcome = liveActivityTokens.flush(subscriptionId: storage.get(Keys.subscriptionId)) { change, body in
-            Http.send(url, method: change.method, publicKey: config.publicKey, body: body)
+            Http.send(url, method: change.method, body: body)
         }
         switch outcome {
         case .done, .waiting:

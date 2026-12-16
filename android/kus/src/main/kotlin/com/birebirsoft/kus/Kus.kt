@@ -10,7 +10,7 @@ import com.google.firebase.messaging.RemoteMessage
  * Kuş Bildirim Android SDK'sı.
  *
  * ```
- * Kus.initialize(this, KusConfig(appId = "…", publicKey = "kus_pub_…", apiUrl = "https://push.ornek.com"))
+ * Kus.initialize(this, KusConfig(appId = "…", apiUrl = "https://push.ornek.com"))
  * Kus.requestPermission(fallbackToSettings = true) { granted -> }
  * Kus.login("musteri-123")
  * Kus.addClickListener { event -> }
@@ -62,16 +62,13 @@ object Kus {
     }
 
     /**
-     * Yalnızca uygulama id'siyle: verilmeyen `publicKey` ve `apiUrl` manifest'teki
-     * `com.birebirsoft.kus.publicKey` ve `com.birebirsoft.kus.apiUrl` meta-data'sından okunur.
+     * Yalnızca uygulama id'siyle: verilmeyen `apiUrl` manifest'teki `com.birebirsoft.kus.apiUrl` meta-data'sından okunur.
      */
     @JvmStatic
     @JvmOverloads
-    fun initialize(context: Context, appId: String, publicKey: String? = null, apiUrl: String? = null) {
-        val metaData = Display.metaData(context)
-        val key = publicKey?.ifEmpty { null } ?: metaData?.getString("com.birebirsoft.kus.publicKey").orEmpty()
-        val url = apiUrl?.ifEmpty { null } ?: metaData?.getString("com.birebirsoft.kus.apiUrl").orEmpty()
-        initialize(context, KusConfig(appId, key, url))
+    fun initialize(context: Context, appId: String, apiUrl: String? = null) {
+        val url = apiUrl?.ifEmpty { null } ?: Display.metaData(context)?.getString("com.birebirsoft.kus.apiUrl").orEmpty()
+        initialize(context, KusConfig(appId, url))
     }
 
     // --- Rıza (consent) ---

@@ -85,11 +85,11 @@ open class KusNotificationServiceExtension: UNNotificationServiceExtension {
     /// Uygulamanın son kaydıyla (App Group) tek olay gönderir; kuyruk yok, eklentinin ömrü kısa.
     private static func reportDisplayed(_ notificationId: String?) {
         let storage = DefaultsStorage()
-        guard let notificationId, let appId = storage.get(Keys.appId), let key = storage.get(Keys.publicKey),
+        guard let notificationId, let appId = storage.get(Keys.appId),
               let api = storage.get(Keys.apiUrl), let subscriptionId = storage.get(Keys.subscriptionId) else { return }
         if storage.getBool(Keys.consentRequired) == true && storage.getBool(Keys.consentGiven) != true { return }
         let body = EventQueue.body([(notificationId, KusProtocol.Event.displayed)], subscriptionId: subscriptionId)
-        _ = Http.post(KusProtocol.eventsUrl(apiUrl: api, appId: appId), publicKey: key, body: body)
+        _ = Http.post(KusProtocol.eventsUrl(apiUrl: api, appId: appId), body: body)
     }
 
     private static func attachment(_ link: String) -> UNNotificationAttachment? {

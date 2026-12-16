@@ -48,9 +48,7 @@ internal class Core(val context: Context, val storage: Storage = PrefsStorage(co
 
     @Volatile
     var config: KusConfig? = storage.get(Keys.APP_ID)?.let { appId ->
-        val publicKey = storage.get(Keys.PUBLIC_KEY)
-        val apiUrl = storage.get(Keys.API_URL)
-        if (publicKey != null && apiUrl != null) KusConfig(appId, publicKey, apiUrl) else null
+        storage.get(Keys.API_URL)?.let { apiUrl -> KusConfig(appId, apiUrl) }
     }
         private set
 
@@ -61,7 +59,7 @@ internal class Core(val context: Context, val storage: Storage = PrefsStorage(co
     val tags = TagStore(storage) { Logger.warn(it) }
     val events = EventQueue(
         storage = storage,
-        post = { body -> config!!.let { postJson(Protocol.eventsUrl(it.apiUrl, it.appId), it.publicKey, body).status } },
+        post = { body -> config!!.let { postJson(Protocol.eventsUrl(it.apiUrl, it.appId), body).status } },
         subscriptionId = { storage.get(Keys.SUBSCRIPTION_ID) },
         canSend = ::canSend,
         schedule = { delay, task -> worker.schedule({ guarded(task) }, delay, TimeUnit.MILLISECONDS) },
@@ -138,7 +136,6 @@ internal class Core(val context: Context, val storage: Storage = PrefsStorage(co
         if (storage.get(Keys.APP_ID) != config.appId || storage.get(Keys.API_URL) != config.apiUrl) storage.put(Keys.LAST_REGISTRATION, null)
         this.config = config
         storage.put(Keys.APP_ID, config.appId)
-        storage.put(Keys.PUBLIC_KEY, config.publicKey)
         storage.put(Keys.API_URL, config.apiUrl)
         started = true
         Display.ensureDefaultChannel(context)
@@ -238,7 +235,7 @@ internal class Core(val context: Context, val storage: Storage = PrefsStorage(co
         // Yanıtı kaybolan veya etiketli istek de sunucuyu değiştirir: eski iz kalsaydı önceki duruma dönüş (login → logout) gönderilmezdi
         storage.put(Keys.LAST_REGISTRATION, null)
         val result = try {
-            postJson(Protocol.subscriptionsUrl(config.apiUrl, config.appId), config.publicKey, body)
+            postJson(Protocol.subscriptionsUrl(config.apiUrl, config.appId), body)
         } catch (e: Exception) {
             Logger.warn("Kuş'a ulaşılamadı; kayıt yeniden denenecek", e)
             null
@@ -272,9 +269,9 @@ internal class Core(val context: Context, val storage: Storage = PrefsStorage(co
                 requestRegistration()
             }
             else -> {
-                // Etiketler bir sonraki kayıtla gider; sorun (anahtar, adres) düzelince kaybolmamış olurlar
+                // Etiketler bir sonraki kayıtla gider; sorun (uygulama id'si, adres) düzelince kaybolmamış olurlar
                 sentTags?.let(tags::restore)
-                Logger.error("Kayıt reddedildi: HTTP $status ${result.body} (appId, publicKey ve apiUrl'i kontrol edin)")
+                Logger.error("Kayıt reddedildi: HTTP $status ${result.body} (appId ve apiUrl'i kontrol edin)")
             }
         }
     }

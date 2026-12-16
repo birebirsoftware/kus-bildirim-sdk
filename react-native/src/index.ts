@@ -74,7 +74,7 @@ function listen<T>(listeners: Set<T>, listener: T, start: () => void, stop?: () 
 
 export const Kus: KusApi = {
   /** Uygulama açılışında bir kez çağrılır. */
-  initialize: ({ appId, publicKey, apiUrl }) => NativeKus.initialize(appId, publicKey ?? "", apiUrl ?? ""),
+  initialize: ({ appId, apiUrl }) => NativeKus.initialize(appId, apiUrl ?? ""),
   setConsentRequired: (required) => NativeKus.setConsentRequired(required),
   setConsentGiven: (given) => NativeKus.setConsentGiven(given),
   setLogLevel: (level) => NativeKus.setLogLevel(level),

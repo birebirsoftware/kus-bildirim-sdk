@@ -27,7 +27,6 @@ internal class PrefsStorage(context: Context) : Storage {
 /** Anahtarlar tek yerde: biri yeniden adlandırılırsa eski kurulumların durumu kaybolur. */
 internal object Keys {
     const val APP_ID = "app_id"
-    const val PUBLIC_KEY = "public_key"
     const val API_URL = "api_url"
     const val CONSENT_REQUIRED = "consent_required"
     const val CONSENT_GIVEN = "consent_given"

@@ -58,7 +58,6 @@ final class ServiceExtensionTests: XCTestCase {
         FakeNetwork.events = []
         let storage = DefaultsStorage()
         storage.put(Keys.appId, "ornek-app")
-        storage.put(Keys.publicKey, "kus_pub_ornek")
         storage.put(Keys.apiUrl, "https://kus.test")
         storage.put(Keys.subscriptionId, "7")
     }
@@ -66,7 +65,7 @@ final class ServiceExtensionTests: XCTestCase {
     override func tearDown() {
         URLProtocol.unregisterClass(FakeNetwork.self)
         let storage = DefaultsStorage()
-        [Keys.appId, Keys.publicKey, Keys.apiUrl, Keys.subscriptionId].forEach { storage.put($0, nil) }
+        [Keys.appId, Keys.apiUrl, Keys.subscriptionId].forEach { storage.put($0, nil) }
     }
 
     func testGorselEklenirVeGoruntulenmeBildirilir() {
@@ -89,7 +88,7 @@ final class ServiceExtensionTests: XCTestCase {
         XCTAssertEqual(result?.title, "Kampanya")
         XCTAssertEqual(result?.attachments.map(\.identifier), ["kus_image"])
         XCTAssertEqual(result?.attachments.first?.url.pathExtension, "png")
-        XCTAssertEqual(FakeNetwork.authorization, "Bearer kus_pub_ornek")
+        XCTAssertNil(FakeNetwork.authorization)
         let events = FakeNetwork.events.first?["events"] as? [[String: String]]
         XCTAssertEqual(events ?? [], [["notificationId": "8f14e45f-ceea-467f-a0e6-1c2d3b4a5f6e", "subscriptionId": "7", "type": "displayed"]])
     }
