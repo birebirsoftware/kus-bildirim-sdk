@@ -1,6 +1,6 @@
 # Kuş Bildirim iOS SDK'sı
 
-Swift Package Manager: bu repo, ürün `KusBildirim`, güncel sürüm `0.2.1`. iOS 14+.
+Swift Package Manager: bu repo, ürün `KusBildirim`, güncel sürüm `0.2.2`. iOS 14+.
 
 React Native uygulamaları bu paketi ayrıca kurmaz: `@birebirsoft/kus-react-native` aynı kaynakları içerir.
 

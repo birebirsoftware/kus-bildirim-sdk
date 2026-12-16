@@ -205,6 +205,8 @@ final class Core: NSObject {
         )
         let signature = Registration.signature(body)
         if sentTags == nil, Registration.isRecent(signature, stamp: storage.get(Keys.lastRegistration), now: Date().timeIntervalSince1970) { return }
+        // Yanıtı kaybolan veya etiketli istek de sunucuyu değiştirir: eski iz kalsaydı önceki duruma dönüş (login → logout) gönderilmezdi
+        storage.put(Keys.lastRegistration, nil)
         let result = Http.post(KusProtocol.subscriptionsUrl(apiUrl: config.apiUrl, appId: config.appId), publicKey: config.publicKey, body: body)
         let status = result?.status ?? 0
         let text = result.flatMap { String(data: $0.body, encoding: .utf8) } ?? ""

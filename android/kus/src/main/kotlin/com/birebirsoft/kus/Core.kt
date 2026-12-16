@@ -236,6 +236,8 @@ internal class Core(val context: Context) {
         val signature = body.toString()
         if (sentTags == null && Registration.isRecent(signature, storage.get(Keys.LAST_REGISTRATION), System.currentTimeMillis())) return
 
+        // Yanıtı kaybolan veya etiketli istek de sunucuyu değiştirir: eski iz kalsaydı önceki duruma dönüş (login → logout) gönderilmezdi
+        storage.put(Keys.LAST_REGISTRATION, null)
         val result = try {
             postJson(Protocol.subscriptionsUrl(config.apiUrl, config.appId), config.publicKey, body)
         } catch (e: Exception) {
