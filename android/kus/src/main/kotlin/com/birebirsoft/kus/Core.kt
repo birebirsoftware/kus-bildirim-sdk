@@ -34,8 +34,7 @@ import org.json.JSONObject
  * SDK'nın işleyişi. Durum değiştiren her iş tek bir arka plan iş parçacığında (worker) sırayla yürür: kayıt, olay
  * gönderimi, etiketler. Uygulamanın dinleyicileri ana iş parçacığında çağrılır. Uygulama kodu Core'u görmez; `Kus` kullanır.
  */
-internal class Core(val context: Context) {
-    val storage: Storage = PrefsStorage(context)
+internal class Core(val context: Context, val storage: Storage = PrefsStorage(context)) {
     private val worker = Executors.newSingleThreadScheduledExecutor { Thread(it, "kus-worker").apply { isDaemon = true } }
     private val main = Handler(Looper.getMainLooper())
 

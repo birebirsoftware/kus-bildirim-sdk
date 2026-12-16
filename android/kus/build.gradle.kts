@@ -33,6 +33,8 @@ android {
     }
 
     testOptions {
+        // RegistrationFlowTest gerçek Core'u çalıştırır: Android sınıfları hata fırlatmak yerine boş değer döner
+        unitTests.isReturnDefaultValues = true
         unitTests.all {
             // Sözleşme testi: protocol/contract.json. Dosya girdi sayılır; değişince test yeniden çalışır.
             val contract = rootDir.resolve("../protocol/contract.json")
